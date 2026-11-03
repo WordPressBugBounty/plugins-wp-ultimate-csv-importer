@@ -93,7 +93,9 @@ class CsvPreflightReader {
 			);
 		}
 
-		ini_set( 'auto_detect_line_endings', '1' );
+		if ( version_compare( PHP_VERSION, '8.1.0', '<' ) ) {
+			ini_set( 'auto_detect_line_endings', '1' );
+		}
 
 		return array( 'success' => true );
 	}

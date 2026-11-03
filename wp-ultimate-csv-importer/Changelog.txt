@@ -1,6 +1,16 @@
 == Changelog ==
 
 Full version history for WP Ultimate CSV Importer. Releases 8.0 and later are listed in readme.txt.
+= 9.3.1 =
+Fixed: Infinite loop issue causing import requests to repeat endlessly during bulk imports
+Fixed: Import progress screen freezing or becoming unresponsive when errors occur
+Fixed: Background import process hanging without completing
+Fixed: Uploading an empty CSV file causing the screen to freeze
+Fixed: PHP compatibility warnings occurring when duplicate records are skipped
+Fixed: WP-CLI command error when executed from within the plugin directory
+Fixed: Replaced MUI Select component with a custom lightweight dropdown popup in Simple Mode and Advanced Mode import screens to improve compatibility and reduce bundle size
+Compatibility: Tested and confirmed compatible with WordPress 7.1.4
+
 = 9.3 =
 Security: Fix SQL injection in import queries by preparing CSV and request values with $wpdb->prepare() (#27394)
 Security: Block SVG and HTML media file names and content to prevent script execution during media imports (#1466)

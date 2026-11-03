@@ -1401,7 +1401,6 @@ class MediaHandling{
 					$ch = curl_init($meta_val);
 					curl_setopt($ch, CURLOPT_HEADER, 0);
 					curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-					curl_setopt($ch, CURLOPT_BINARYTRANSFER, 1);
 					curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 					$rawdata = curl_exec($ch);
 				}

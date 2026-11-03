@@ -42,6 +42,7 @@ class SaveMapping
 		add_action('wp_ajax_smackuci_check_review_popup', array($this, 'smackuci_check_review_popup'));
 		add_action('wp_ajax_get_plugin_notice', array($this, 'get_plugin_notice'));
 		add_action('wp_ajax_dismiss_notice', array($this, 'dismiss_notice'));
+		add_action('wp_ajax_send_error_status', array($this, 'send_error_status'));
 	}
 
 	public static function getInstance()
@@ -892,6 +893,36 @@ class SaveMapping
 			$file_iteration = 5;
 		}
 		$total_pages = (int) ceil( (int) $total_rows / $file_iteration );
+
+		if ((int) $total_rows <= 0) {
+			$wpdb->query($wpdb->prepare("UPDATE {$log_table_name} SET status = 'Completed', processing_records = 0, remaining_records = 0 WHERE hash_key = %s", $hash_key));
+			$response['success'] = true;
+			$response['message'] = 'No records to import.';
+			$response['total_rows'] = 0;
+			$response['total_pages'] = 0;
+			$response['page_number'] = (int) $page_number;
+			$response['file_iteration'] = (int) $file_iteration;
+			$response['created_count'] = 0;
+			$response['updated_count'] = 0;
+			$response['skipped_count'] = 0;
+			$response['failed_count'] = 0;
+			$response['import_status'] = 'Completed';
+			echo wp_json_encode($response);
+			wp_die();
+		}
+
+		if ($total_pages > 0 && $page_number > $total_pages) {
+			$wpdb->query($wpdb->prepare("UPDATE {$log_table_name} SET status = 'Completed' WHERE hash_key = %s", $hash_key));
+			$response['success'] = true;
+			$response['message'] = 'Import already completed.';
+			$response['total_rows'] = (int) $total_rows;
+			$response['total_pages'] = (int) $total_pages;
+			$response['page_number'] = (int) $page_number;
+			$response['file_iteration'] = (int) $file_iteration;
+			$response['import_status'] = 'Completed';
+			echo wp_json_encode($response);
+			wp_die();
+		}
 		$file_name = $get_id[0]->file_name;
 		$file_extension = pathinfo($file_name, PATHINFO_EXTENSION);
 		$gmode = 'Normal';
@@ -1234,19 +1265,20 @@ class SaveMapping
 									}
 								}
 								$get_arr = $this->main_import_process($map, $header_array, $value_array, $selected_type, $get_mode, $i, $check, $hash_key, $unmatched_row, '', '', $media_type, $update_based_on, $duplicate_action);
-								$post_id = $get_arr['id'];
-								$core_instance->detailed_log = $get_arr['detail_log'];
-								$failed_media_log = $get_arr['failed_media_log'];
-								$core_instance->media_log = $get_arr['media_log'];
+								$post_id = isset($get_arr['id']) ? $get_arr['id'] : 0;
+								$core_instance->detailed_log = isset($get_arr['detail_log']) ? $get_arr['detail_log'] : [];
+								$failed_media_log = isset($get_arr['failed_media_log']) ? $get_arr['failed_media_log'] : [];
+								$core_instance->media_log = isset($get_arr['media_log']) ? $get_arr['media_log'] : [];
 								$media_log = $core_instance->media_log;
 
+								if (!empty($post_id)) {
+									$helpers_instance->get_post_ids($post_id, $hash_key);
+								}
 
-								$helpers_instance->get_post_ids($post_id, $hash_key);
-
-								$remaining_records = $total_rows - $i;
+								$remaining_records = max(0, $total_rows - $i);
 								$fields = $wpdb->query( "UPDATE $log_table_name SET processing_records = $i , remaining_records = $remaining_records , status = 'Processing' WHERE hash_key = '$hash_key'");
 
-								if ($i == $total_rows) {
+								if ($i >= $total_rows || $page_number >= $total_pages) {
 									$fields = $wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
 								}
 								if (is_countable($core_instance->detailed_log) && count($core_instance->detailed_log) > $file_iteration) {
@@ -1438,17 +1470,19 @@ class SaveMapping
 								}
 							}
 							$get_arr = $this->main_import_process($map, $header_array, $value_array, $selected_type, $get_mode, $i, $check, $hash_key, $unmatched_row, '', '', $media_type, $update_based_on, $duplicate_action);
-							$post_id = $get_arr['id'];
-							$core_instance->detailed_log = $get_arr['detail_log'];
-							$failed_media_log = $get_arr['failed_media_log'];
-							$core_instance->media_log = $get_arr['media_log'];
+							$post_id = isset($get_arr['id']) ? $get_arr['id'] : 0;
+							$core_instance->detailed_log = isset($get_arr['detail_log']) ? $get_arr['detail_log'] : [];
+							$failed_media_log = isset($get_arr['failed_media_log']) ? $get_arr['failed_media_log'] : [];
+							$core_instance->media_log = isset($get_arr['media_log']) ? $get_arr['media_log'] : [];
 							$media_log = $core_instance->media_log;
-							$helpers_instance->get_post_ids($post_id, $hash_key);
+							if (!empty($post_id)) {
+								$helpers_instance->get_post_ids($post_id, $hash_key);
+							}
 
-							$remaining_records = $total_rows - $i;
+							$remaining_records = max(0, $total_rows - $i);
 							$fields = $wpdb->query( "UPDATE $log_table_name SET processing_records = $i , remaining_records = $remaining_records , status = 'Processing' WHERE hash_key = '$hash_key'");
 
-							if ($i == $total_rows) {
+							if ($i >= $total_rows || $page_number >= $total_pages) {
 								$fields = $wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
 							}
 							if (is_countable($core_instance->detailed_log) && count($core_instance->detailed_log) > $file_iteration) {
@@ -2210,8 +2244,10 @@ class SaveMapping
 		WpucsvHooks::before_import( $import_session_context );
 
 		if ($file_extension == 'csv' || $file_extension == 'txt') {
-			if (!ini_get("auto_detect_line_endings")) {
-				ini_set("auto_detect_line_endings", true);
+			if (version_compare(PHP_VERSION, '8.1.0', '<')) {  // Only do this if PHP version is less than 8.1.0
+				if (!ini_get("auto_detect_line_endings")) {
+					ini_set("auto_detect_line_endings", true);
+				}
 			}
 			$info = [];
 			if (($h = fopen($upload_dir . $hash_key . '/' . $hash_key, "r")) !== FALSE) {
@@ -2273,19 +2309,21 @@ class SaveMapping
 						return;
 					}
 
-					while ($read_state['import_state'] == 'off') {
+					while (is_array($read_state) && isset($read_state['import_state']) && $read_state['import_state'] == 'off') {
+						clearstatcache(true, $import_txt_path);
 						$open_txts = fopen($import_txt_path, "r");
-						$read_text_sers = fread($open_txts, filesize($import_txt_path));
-						$read_states = SecurityHelper::safe_unserialize($read_text_sers);
+						$read_text_sers = fread($open_txts, max(1, (int) filesize($import_txt_path)));
+						$read_state = SecurityHelper::safe_unserialize($read_text_sers);
 						fclose($open_txts);
 
-						if ($read_states['import_state'] == 'on') {
+						if (is_array($read_state) && isset($read_state['import_state']) && $read_state['import_state'] == 'on') {
 							break;
 						}
 
-						if ($read_states['import_stop'] == 'off') {
+						if (is_array($read_state) && isset($read_state['import_stop']) && $read_state['import_stop'] == 'off') {
 							return;
 						}
+						usleep(250000);
 					}
 					$line_number++;
 				}
@@ -2293,8 +2331,10 @@ class SaveMapping
 			}
 		}
 		if ($file_extension == 'tsv') {
-			if (!ini_get("auto_detect_line_endings")) {
-				ini_set("auto_detect_line_endings", true);
+			if (version_compare(PHP_VERSION, '8.1.0', '<')) {  // Only do this if PHP version is less than 8.1.0
+				if (!ini_get("auto_detect_line_endings")) {
+					ini_set("auto_detect_line_endings", true);
+				}
 			}
 			$info = [];
 			if (($h = fopen($upload_dir . $hash_key . '/' . $hash_key, "r")) !== FALSE) {
@@ -2350,19 +2390,21 @@ class SaveMapping
 						return;
 					}
 
-					while ($read_state['import_state'] == 'off') {
+					while (is_array($read_state) && isset($read_state['import_state']) && $read_state['import_state'] == 'off') {
+						clearstatcache(true, $import_txt_path);
 						$open_txts = fopen($import_txt_path, "r");
-						$read_text_sers = fread($open_txts, filesize($import_txt_path));
-						$read_states = SecurityHelper::safe_unserialize($read_text_sers);
+						$read_text_sers = fread($open_txts, max(1, (int) filesize($import_txt_path)));
+						$read_state = SecurityHelper::safe_unserialize($read_text_sers);
 						fclose($open_txts);
 
-						if ($read_states['import_state'] == 'on') {
+						if (is_array($read_state) && isset($read_state['import_state']) && $read_state['import_state'] == 'on') {
 							break;
 						}
 
-						if ($read_states['import_stop'] == 'off') {
+						if (is_array($read_state) && isset($read_state['import_stop']) && $read_state['import_stop'] == 'off') {
 							return;
 						}
+						usleep(250000);
 					}
 					$line_number++;
 				}
@@ -2454,19 +2496,21 @@ class SaveMapping
 					return;
 				}
 
-				while ($read_state['import_state'] == 'off') {
+				while (is_array($read_state) && isset($read_state['import_state']) && $read_state['import_state'] == 'off') {
+					clearstatcache(true, $import_txt_path);
 					$open_txts = fopen($import_txt_path, "r");
-					$read_text_sers = fread($open_txts, filesize($import_txt_path));
-					$read_states = SecurityHelper::safe_unserialize($read_text_sers);
+					$read_text_sers = fread($open_txts, max(1, (int) filesize($import_txt_path)));
+					$read_state = SecurityHelper::safe_unserialize($read_text_sers);
 					fclose($open_txts);
 
-					if ($read_states['import_state'] == 'on') {
+					if (is_array($read_state) && isset($read_state['import_state']) && $read_state['import_state'] == 'on') {
 						break;
 					}
 
-					if ($read_states['import_stop'] == 'off') {
+					if (is_array($read_state) && isset($read_state['import_stop']) && $read_state['import_stop'] == 'off') {
 						return;
 					}
+					usleep(250000);
 				}
 			}
 		}
@@ -3134,6 +3178,15 @@ class SaveMapping
 		}
 
 		$return_arr['detail_log'] = $core_instance->detailed_log;
+		if (!isset($return_arr['id'])) {
+			$return_arr['id'] = isset($post_id) ? (int) $post_id : 0;
+		}
+		if (!isset($return_arr['failed_media_log'])) {
+			$return_arr['failed_media_log'] = array();
+		}
+		if (!isset($return_arr['media_log'])) {
+			$return_arr['media_log'] = array();
+		}
 
 		if (!empty($hash_key) && class_exists(ImportResumeService::class) && empty($return_arr['resume_skipped'])) {
 			$log_entry = isset($core_instance->detailed_log[$line_number]) ? $core_instance->detailed_log[$line_number] : null;
@@ -3162,7 +3215,13 @@ class SaveMapping
 			echo wp_json_encode($blocked);
 			wp_die();
 		}
-		$fileiteration = sanitize_key($_POST['FileIteration']);
+		$fileiteration = isset($_POST['FileIteration']) ? (int) sanitize_key($_POST['FileIteration']) : 0;
+		if ($fileiteration < 1) {
+			$fileiteration = (int) get_option('sm_bulk_import_free_iteration_limit', 5);
+			if ($fileiteration < 1) {
+				$fileiteration = 5;
+			}
+		}
 		$template_table_name = $wpdb->prefix . "ultimate_csv_importer_mappingtemplate";
 		$background_values = $wpdb->get_results("SELECT module  FROM $template_table_name WHERE `eventKey` = '$hash_key' ");
 		foreach ($background_values as $values) {
@@ -3171,13 +3230,13 @@ class SaveMapping
 		update_option('sm_bulk_import_free_iteration_limit', $fileiteration);
 		$file_table_name = $wpdb->prefix . "smackcsv_file_events";
 		$get_id = $wpdb->get_results("SELECT id , mode ,file_name , total_rows FROM $file_table_name WHERE `hash_key` = '$hash_key'");
-		$total_rows = $get_id[0]->total_rows;
-		$file_name = $get_id[0]->file_name;
+		$total_rows = isset($get_id[0]->total_rows) ? $get_id[0]->total_rows : 0;
+		$file_name = isset($get_id[0]->file_name) ? $get_id[0]->file_name : '';
 		$file_extension = pathinfo($file_name, PATHINFO_EXTENSION);
 		$upload_dir = SaveMapping::$smackcsv_instance->create_upload_dir();
-		$file_size = filesize($upload_dir . $hash_key . '/' . $hash_key);
+		$file_size = file_exists($upload_dir . $hash_key . '/' . $hash_key) ? filesize($upload_dir . $hash_key . '/' . $hash_key) : 0;
 		$filesize = $helpers_instance->formatSizeUnits($file_size);
-		$response['total_rows'] = (int) $total_rows;
+		$response['total_rows'] = max(0, (int) $total_rows);
 		$response['file_extension'] = $file_extension;
 		$response['file_name'] = $file_name;
 		$response['filesize'] = $filesize;
@@ -3407,5 +3466,32 @@ class SaveMapping
 			array( '%s' ),
 			array( '%s' )
 		);
+	}
+
+	public function send_error_status()
+	{
+		SecurityHelper::verify_ajax_nonce();
+		if (!SecurityHelper::check_capability(SecurityHelper::can_import())) {
+			wp_die(__('You do not have sufficient permissions to access this page.'));
+		}
+		global $wpdb;
+		$hash_key = isset($_POST['hash_key']) ? sanitize_key($_POST['hash_key']) : '';
+		$log_table = $wpdb->prefix . "import_detail_log";
+		$file_table = $wpdb->prefix . "smackcsv_file_events";
+
+		$total_records = 0;
+		$processed_records = 0;
+		if (!empty($hash_key)) {
+			$total_records = (int) $wpdb->get_var($wpdb->prepare("SELECT total_rows FROM {$file_table} WHERE hash_key = %s", $hash_key));
+			$processed_records = (int) $wpdb->get_var($wpdb->prepare("SELECT processing_records FROM {$log_table} WHERE hash_key = %s ORDER BY id DESC LIMIT 1", $hash_key));
+			$wpdb->query($wpdb->prepare("UPDATE {$log_table} SET status = 'Failed' WHERE hash_key = %s", $hash_key));
+		}
+
+		echo wp_json_encode(array(
+			'success'           => true,
+			'total_records'     => $total_records,
+			'processed_records' => $processed_records,
+		));
+		wp_die();
 	}
 }

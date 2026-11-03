@@ -266,11 +266,6 @@ class Tables {
 			$wpdb->query("ALTER TABLE $image_table ADD COLUMN templatekey varchar(32)");
 		}
 
-		$result = $wpdb->query("SHOW COLUMNS FROM $shortcode_table_name LIKE 'templatekey'");
-		if($result == 0){
-			$wpdb->query("ALTER TABLE $shortcode_table_name ADD COLUMN templatekey varchar(32)");
-		}
-
 		$result = $wpdb->query("SHOW COLUMNS FROM `{$wpdb->prefix}smackuci_events` LIKE 'deletelog'");
 		if($result == 0){
 			$wpdb->query("ALTER TABLE `{$wpdb->prefix}smackuci_events` ADD COLUMN deletelog boolean default false");

@@ -38,6 +38,7 @@ class AjaxAuthorization {
 			'bulk_import',
 			'PauseImport',
 			'ResumeImport',
+			'send_error_status',
 			'smackuci_check_review_popup',
 			'helperImport',
 			'helperSearch',

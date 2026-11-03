@@ -25,7 +25,7 @@ class DashboardService {
 	/**
 	 * @param DashboardRepository|null $repository Optional repository override.
 	 */
-	public function __construct( DashboardRepository $repository = null ) {
+	public function __construct( ?DashboardRepository $repository = null ) {
 		$this->repository = $repository ? $repository : new DashboardRepository();
 	}
 

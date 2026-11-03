@@ -32,7 +32,7 @@ class ValidationResult implements \JsonSerializable {
 	/** @var string */
 	private $message = '';
 
-	public function __construct( ValidationReport $report = null ) {
+	public function __construct( ?ValidationReport $report = null ) {
 		$this->report = $report ? $report : new ValidationReport();
 	}
 

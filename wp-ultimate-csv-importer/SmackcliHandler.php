@@ -15,7 +15,9 @@ if (class_exists('\WP_CLI')) {
     \WP_CLI::add_command( 'ultimate-csvimport', 'Smackcoders\UCI\Core\Smackuci_Cli' );
     global $smackCLI;
     $smackCLI = true;
-    loadbasic();
+    if (function_exists('Smackcoders\UCI\Core\loadbasic')) {
+        loadbasic();
+    }
 }
 
 /**
@@ -97,7 +99,9 @@ class Smackuci_Cli{
                 $progress = \WP_CLI\Utils\make_progress_bar( 'Importing ' . $selected_type, $total_rows );                
                 if($file_extension == 'csv'){
                     $validatefile_instance = ValidateFile::getInstance();
-                    ini_set("auto_detect_line_endings", true);
+                    if (version_compare(PHP_VERSION, '8.1.0', '<')) {  // Only do this if PHP version is less than 8.1.0
+                        ini_set("auto_detect_line_endings", true);
+                    }
 			if (($h = fopen($upload_dir.$hash_key.'/'.$hash_key, "r")) !== FALSE) 
 			{
 				$delimiters = array( ',','\t',';','|',':','&nbsp');

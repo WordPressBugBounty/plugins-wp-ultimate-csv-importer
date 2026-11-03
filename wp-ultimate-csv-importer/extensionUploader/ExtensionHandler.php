@@ -273,6 +273,7 @@ class ExtensionHandler{
 				}
 			}
 			$info = [];
+			$type = null;
 			if (($h = fopen($upload_dir.$hashkey.'/'.$hashkey, "r")) !== FALSE) 
 			{
 				$line_number = 0;
@@ -332,7 +333,7 @@ class ExtensionHandler{
 				fclose($h);
 			}
 			}
-			$total_rows = $line_number - 1;
+			$total_rows = max(0, $line_number - 1);
 		}
 		if($file_extension == 'xml'){
 			$upload_dir_path = $upload_dir. $hashkey;
@@ -371,6 +372,7 @@ class ExtensionHandler{
 				}
 			}
 			$info = [];
+			$type = null;
 			if (($h = fopen($upload_dir.$hashkey.'/'.$hashkey, "r")) !== FALSE) 
 			{
 				$line_number = 0;
@@ -403,7 +405,7 @@ class ExtensionHandler{
 				fclose($h);
 				}
 			}
-			$total_rows = $line_number - 1;
+			$total_rows = max(0, $line_number - 1);
 		}
 		global $wpdb;
 		$table_name = $wpdb->prefix ."smackcsv_file_events";

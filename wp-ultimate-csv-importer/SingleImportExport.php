@@ -530,8 +530,8 @@ foreach ( $meta_keys as $meta_key ) {
 			wp_send_json_error( array( 'message' => __( 'Unable to create export file.', 'wp-ultimate-csv-importer' ) ) );
 			wp_die();
 		}
-		fputcsv( $output, $headers );
-		fputcsv( $output, $row );
+		fputcsv( $output, array_map( array( __CLASS__, 'neutralize_csv_formula' ), $headers ), ',', '"', '\\' );
+		fputcsv( $output, array_map( array( __CLASS__, 'neutralize_csv_formula' ), $row ), ',', '"', '\\' );
 		fclose( $output );
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
@@ -607,5 +607,19 @@ foreach ( $meta_keys as $meta_key ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
 		readfile( $file_path );
 		exit;
+	}
+
+	/**
+	 * Neutralize spreadsheet formula injection (CWE-1236): prefix a single quote so Excel,
+	 * LibreOffice and Google Sheets read the cell as text. Plain numbers such as -123.45 are kept.
+	 *
+	 * @param mixed $value Cell value.
+	 * @return mixed
+	 */
+	private static function neutralize_csv_formula( $value ) {
+		if ( is_string( $value ) && ! is_numeric( $value ) && preg_match( '/^[\x00-\x20]*[=+\-@]/', $value ) ) {
+			return "'" . $value;
+		}
+		return $value;
 	}
 }

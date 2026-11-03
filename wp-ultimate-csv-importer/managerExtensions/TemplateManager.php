@@ -307,8 +307,8 @@ class TemplateManager {
 			$csv_file_path = $upload['basedir'] . '/smack_uci_uploads/exports/' . $csv_filename;
 			$file          = fopen( $csv_file_path, 'w' );
 			if ( false !== $file ) {
-				fputcsv( $file, $csv_headers );
-				fputcsv( $file, $csv_values );
+				fputcsv( $file, $csv_headers, ',', '"', '\\' );
+				fputcsv( $file, $csv_values, ',', '"', '\\' );
 				fclose( $file );
 			}
 

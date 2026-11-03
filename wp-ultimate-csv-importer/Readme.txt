@@ -3,9 +3,9 @@ Contributors: smackcoders, premairuthayarajan, fenzik, smackmarketing
 Donate link: https://www.smackcoders.com/contact-us.html
 Tags: csv importer, wordpress importer, woocommerce product import, import export, xml import
 Requires at least: 5.0
-Tested up to: 7.0
-Stable tag: 9.3
-Version: 9.3
+Tested up to: 7.1.4
+Stable tag: 9.3.1
+Version: 9.3.1
 Requires PHP: 7.4
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
 License: GPLv2 or later
@@ -851,6 +851,17 @@ Documentation is available here:
 
 == Changelog ==
 
+= 9.3.1 =
+
+* Fixed: Infinite loop issue causing import requests to repeat endlessly during bulk imports.
+* Fixed: Import progress screen freezing or becoming unresponsive when errors occur.
+* Fixed: Background import process hanging without completing.
+* Fixed: Uploading an empty CSV file causing the screen to freeze.
+* Fixed: PHP compatibility warnings occurring when duplicate records are skipped.
+* Fixed: WP-CLI command error when executed from within the plugin directory.
+* Fixed: Replaced MUI Select component with a custom lightweight dropdown popup in Simple Mode and Advanced Mode import screens to improve compatibility and reduce bundle size.
+* Compatibility: Tested and confirmed compatible with WordPress 7.1.4.
+
 = 9.3 =
 
 * Security: Fix SQL injection in import and export queries by preparing CSV and request values with $wpdb->prepare() (#27394).
@@ -945,14 +956,8 @@ Documentation is available here:
 
 == Upgrade Notice ==
 
-= 9.3 =
+= 9.3.1 =
 
-Security and stability update: Fixes SQL injection in import queries by preparing CSV and request values (#27394), blocks SVG/HTML media file names/content from script execution (#1466), and hardens legacy log directories against direct HTTP access (#1466). Recommended for all users.
+Upgrade to the latest version for a more reliable and smoother import experience. This release fixes import loops, freezing issues, background process hangs, empty CSV upload errors, PHP compatibility warnings, and WP-CLI errors. It also introduces a lightweight custom dropdown for improved compatibility and reduced bundle size. Fully tested with WordPress 7.1.4.
 
-= 9.2 =
 
-Security update: SVG files are no longer extracted from ZIP imports (stored XSS), summary/media logs are protected from direct download and served only through authenticated handlers, upload directories are no longer world-writable, and script execution is blocked inside smack_uci_uploads. Also fixes Events Manager events not being linked to their Locations on import. Recommended for all users.
-
-= 9.1.1 =
-
-Upgrade to 9.1.1 for improved localization and multilingual support, with UI translation enhancements across 16+ languages, import/export modules, settings, and support resources.

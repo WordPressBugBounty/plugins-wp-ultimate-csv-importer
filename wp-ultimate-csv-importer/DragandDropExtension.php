@@ -48,7 +48,9 @@ class DragandDropExtension {
         $smackcsv_instance = UCICore::getInstance();
 		$upload_dir = $smackcsv_instance->create_upload_dir();
 
-        ini_set("auto_detect_line_endings", true);
+        if (version_compare(PHP_VERSION, '8.1.0', '<')) {  // Only do this if PHP version is less than 8.1.0
+            ini_set("auto_detect_line_endings", true);
+        }
 		$info = [];
 		if (($h = fopen($upload_dir.$hashkey.'/'.$hashkey, "r")) !== FALSE) 
 		{

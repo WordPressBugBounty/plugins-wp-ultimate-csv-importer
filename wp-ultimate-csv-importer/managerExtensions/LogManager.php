@@ -438,11 +438,11 @@ class LogManager {
 
 				$csv_file = fopen('php://temp', 'w');
 				if (!empty($posts_array)) {
-					fputcsv($csv_file, array_keys($posts_array[0]));
+					fputcsv($csv_file, array_keys($posts_array[0]), ',', '"', '\\');
 				}
 
 				foreach ($posts_array as $post) {
-					fputcsv($csv_file, $post);
+					fputcsv($csv_file, $post, ',', '"', '\\');
 				}
 				rewind($csv_file);
 
@@ -745,11 +745,11 @@ class LogManager {
 
 				$csv_file = fopen('php://temp', 'w');
 				if (!empty($posts_array)) {
-					fputcsv($csv_file, array_keys($posts_array[0]));
+					fputcsv($csv_file, array_keys($posts_array[0]), ',', '"', '\\');
 				}
 
 				foreach ($posts_array as $post) {
-					fputcsv($csv_file, $post);
+					fputcsv($csv_file, $post, ',', '"', '\\');
 				}
 				rewind($csv_file);
 
@@ -849,11 +849,11 @@ class LogManager {
 
 				$csv_file = fopen('php://temp', 'w');
 				if (!empty($posts_array)) {
-					fputcsv($csv_file, array_keys($posts_array[0]));
+					fputcsv($csv_file, array_keys($posts_array[0]), ',', '"', '\\');
 				}
 
 				foreach ($posts_array as $post) {
-					fputcsv($csv_file, $post);
+					fputcsv($csv_file, $post, ',', '"', '\\');
 				}
 				rewind($csv_file);
 
@@ -1033,7 +1033,7 @@ class LogManager {
 		$file = fopen($filePath, 'w');
 		if ($file) {
 			foreach ($lines as $line) {
-				fputcsv($file, $line);
+				fputcsv($file, $line, ',', '"', '\\');
 			}
 			fclose($file);
 		}
@@ -1101,7 +1101,7 @@ class LogManager {
 
 		$file = fopen($file_path, 'w');
 		foreach ($lines as $line) {
-			fputcsv($file, $line);
+			fputcsv($file, $line, ',', '"', '\\');
 		}
 		fclose($file);
 
@@ -1156,7 +1156,7 @@ class LogManager {
 		// Write back the updated lines to the CSV file
 		$file = fopen($filePath, 'w');
 		foreach ($lines as $line) {
-			fputcsv($file, $line);
+			fputcsv($file, $line, ',', '"', '\\');
 		}
 		fclose($file);
 
