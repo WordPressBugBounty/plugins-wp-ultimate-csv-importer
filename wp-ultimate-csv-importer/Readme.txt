@@ -4,8 +4,8 @@ Donate link: https://www.smackcoders.com/contact-us.html
 Tags: csv importer, wordpress importer, woocommerce product import, import export, xml import
 Requires at least: 5.0
 Tested up to: 7.1.4
-Stable tag: 9.3.1
-Version: 9.3.1
+Stable tag: 9.3.2
+Version: 9.3.2
 Requires PHP: 7.4
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
 License: GPLv2 or later
@@ -483,7 +483,7 @@ Upgrade to WP Ultimate CSV Importer Pro when you need advanced operations such a
 * FTP/SFTP automation
 * Google Sheets scheduled imports
 * Advanced ACF fields
-* Advanced custom field plugin support
+* Advanced custom field plugin support (JetEngine, MetaBox, Pods, and more plugin full support)
 * Advanced WooCommerce operations
 * Failed Record Retry Queue
 * Spreadsheet Live Editor
@@ -492,10 +492,16 @@ Upgrade to WP Ultimate CSV Importer Pro when you need advanced operations such a
 * External database migration - MySQL import, MariaDB import, PostgreSQL import, and SQL Server import
 * REST API
 * Webhooks
+* Outbound Webhooks and Slack Alerts
+* Google Merchant and Meta Product Feeds
+* Role Access and Client Mode
+* Stock and Price Fast Sync
 * API key management
 * Advanced filtering
 * Advanced exports
 * Scheduled exports
+* Export Column Composer
+* Cloud Export Destinations
 * Google Sheets exports
 * Mapping Template Import/Export
 * Database optimization tools
@@ -507,9 +513,7 @@ Upgrade to WP Ultimate CSV Importer Pro when you need advanced operations such a
 
 Want to test the advanced features before upgrading?
 
-[Create a Private Pro Trial](https://trial.smackcoders.com/index.html?utm_source=csv-importer-free&utm_medium=wporgreadme&utm_campaign=csv_importer_pro_trial)
-
-[Open the Live Demo](https://demo.smackcoders.com/wordpress/wp-admin/?utm_source=csv_importer_free&utm_medium=wporgreadme&utm_campaign=csv_importer_pro_demo)
+[Sign up a Free Pro Trial](https://trial.smackcoders.com/index.html?utm_source=csv-importer-free&utm_medium=wporgreadme&utm_campaign=csv_importer_pro_trial)
 
 ### Trusted by WordPress Publications
 
@@ -533,6 +537,27 @@ Kinsta  has featured WP Ultimate CSV Importer Pro in its coverage of WooCommerce
 
 [youtube https://www.youtube.com/watch?v=M78qYD89B8c&list=PL2k3Ck1bFtbTT-5Tz2PLkoAUJ1fRdwUSj&index=2]
 
+### Other Useful Plugins & Addons By Smackcoders
+
+1. [W2S Sync](https://wordpress.org/plugins/w2s-sync/) - Sync products, orders, customers, and stock between WooCommerce and Shopify, manually or on a schedule.
+
+2. [Email Template Builder](https://wordpress.org/plugins/email-customizer-woocommerce/) - A drag-and-drop editor to redesign WooCommerce transactional emails without writing code.
+
+3. [Smackcoders Pulse Analytics](https://wordpress.org/plugins/smackcoders-pulse-analytics-for-woocommerce/) - Google Analytics 4 reports, form conversion, and link tracking inside your WordPress dashboard.
+
+4. [MailPilot](https://wordpress.org/plugins/smackcoders-mailpilot/) - An SMTP and email API plugin with an email log and test tools to make sure your WordPress emails get delivered.
+
+5. [Lead Form Data Collection to CRM](https://wordpress.org/plugins/wp-leads-builder-any-crm/) - Capture your web form submissions as leads or contacts in your CRM. For the CRMs below, install the matching add-on and keep both the parent plugin and the CRM add-on activated.
+
+* [Zoho CRM & Zoho CRM Plus](https://wordpress.org/plugins/wp-zoho-crm/)
+* [Salesforce](https://wordpress.org/plugins/wp-salesforce/)
+* [SugarCRM](https://wordpress.org/plugins/wp-sugar-free/)
+* [Freshsales](https://wordpress.org/plugins/wp-freshsales/)
+* [Vtiger CRM](https://wordpress.org/plugins/wp-tiger/)
+
+To know more about the premium version, visit [Lead Form Data Collection to CRM Pro with unlimited features](https://www.smackcoders.com/wp-leads-builder-any-crm-pro.html).
+
+Visit for more plugins developed by Smackcoders [here](https://profiles.wordpress.org/smackcoders/).
 
 == Screenshots ==
 
@@ -851,6 +876,12 @@ Documentation is available here:
 
 == Changelog ==
 
+= 9.3.2 =
+
+* Security: Neutralize spreadsheet formula injection (CSV injection / CWE-1236) in exported files to prevent formula execution in spreadsheet applications.
+* Improved: Updated Pro promotional banner messaging, styling, and upgrade link.
+* Localization: Updated promotional banner translations across all supported languages.
+
 = 9.3.1 =
 
 * Fixed: Infinite loop issue causing import requests to repeat endlessly during bulk imports.
@@ -956,8 +987,7 @@ Documentation is available here:
 
 == Upgrade Notice ==
 
-= 9.3.1 =
+= 9.3.2 =
 
-Upgrade to the latest version for a more reliable and smoother import experience. This release fixes import loops, freezing issues, background process hangs, empty CSV upload errors, PHP compatibility warnings, and WP-CLI errors. It also introduces a lightweight custom dropdown for improved compatibility and reduced bundle size. Fully tested with WordPress 7.1.4.
-
+Upgrade for safer exports. This release neutralizes spreadsheet formula injection (CSV injection) in exported files.
 

@@ -1127,7 +1127,7 @@
         "Sorgu gönder"
       ],
       "Banner_UpgradeMessage": [
-        "Pro ile güncellemeleri, zamanlamayı, gelişmiş alanları ve gelişmiş içe & dışa aktarma özelliklerini açın. 15. Doğum Günü İndirimimizde %22'ye varan İNDİRİM kazanın"
+        "Zamanlanmış içe aktarmaları, gelişmiş özel alanları, içerik güncellemelerini ve güçlü içe/dışa aktarma özelliklerini açın."
       ],
       "Common_UpgradeToPro": [
         "Pro'ya Yükselt"
@@ -2219,7 +2219,7 @@
         "15. Yıl İndirimimizde %22'ye varan indirim kazanın"
       ],
       "Banner_ViewDeals": [
-        "Fırsatları Görüntüle"
+        "Pro'yu Keşfedin"
       ],
       "Banner_Dismiss": [
         "Yükseltme başlığını kapat"
@@ -5499,6 +5499,12 @@
       ],
       "Unauthorized": [
         "Unauthorized"
+      ],
+      "Banner_UpgradeTitle": [
+        "WordPress içe aktarmalarınızı Pro ile bir üst seviyeye taşıyın!"
+      ],
+      "Banner_ExplorePro": [
+        "Pro'yu Keşfedin"
       ]
     }
   }

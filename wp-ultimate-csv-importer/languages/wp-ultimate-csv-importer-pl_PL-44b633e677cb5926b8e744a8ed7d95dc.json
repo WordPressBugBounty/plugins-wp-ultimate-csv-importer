@@ -1172,7 +1172,7 @@
         "Wyślij zapytanie"
       ],
       "Banner_UpgradeMessage": [
-        "Odblokuj aktualizacje, harmonogramy, zaawansowane pola oraz zaawansowane funkcje importu i eksportu w wersji Pro. Uzyskaj do 22% ZNIŻKI w wyprzedaży z okazji 15. urodzin"
+        "Odblokuj zaplanowane importy, zaawansowane pola niestandardowe, aktualizacje treści oraz zaawansowane funkcje importu i eksportu."
       ],
       "Common_UpgradeToPro": [
         "Uaktualnij do wersji Pro"
@@ -2249,7 +2249,7 @@
         "Zyskaj do 22% rabatu na wyprzedaży z okazji 15. urodzin"
       ],
       "Banner_ViewDeals": [
-        "Zobacz oferty"
+        "Odkryj Pro"
       ],
       "Banner_Dismiss": [
         "Zamknij baner uaktualnienia"
@@ -5499,6 +5499,12 @@
       ],
       "Unauthorized": [
         "Unauthorized"
+      ],
+      "Banner_UpgradeTitle": [
+        "Rozwiń możliwości importu w WordPress z wersją Pro!"
+      ],
+      "Banner_ExplorePro": [
+        "Odkryj Pro"
       ]
     }
   }

@@ -1,6 +1,11 @@
 == Changelog ==
 
 Full version history for WP Ultimate CSV Importer. Releases 8.0 and later are listed in readme.txt.
+= 9.3.2 =
+Security: Neutralize spreadsheet formula injection (CSV injection / CWE-1236) in exported files to prevent formula execution in spreadsheet applications (#471)
+Improved: Updated Pro promotional banner messaging, styling, and upgrade link
+Localization: Updated promotional banner translations across all supported languages
+
 = 9.3.1 =
 Fixed: Infinite loop issue causing import requests to repeat endlessly during bulk imports
 Fixed: Import progress screen freezing or becoming unresponsive when errors occur

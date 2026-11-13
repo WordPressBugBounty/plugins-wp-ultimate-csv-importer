@@ -1567,7 +1567,7 @@
         "Diese Importsitzung konnte nicht verworfen werden."
       ],
       "Banner_UpgradeMessage": [
-        "Schalten Sie Aktualisierungen, Zeitplanung, erweiterte Felder und erweiterte Import- & Exportfunktionen mit Pro frei. Erhalten Sie bis zu 22% RABATT beim Sale zum 15. Geburtstag"
+        "Schalten Sie geplante Importe, erweiterte benutzerdefinierte Felder, Inhaltsaktualisierungen und leistungsstarke Import- und Exportfunktionen frei."
       ],
       "Common_UpgradeToPro": [
         "Auf Pro aufrüsten"
@@ -3880,7 +3880,7 @@
         "Erhalten Sie bis zu 22 % Rabatt in unserem Sale zum 15. Geburtstag"
       ],
       "Banner_ViewDeals": [
-        "Angebote ansehen"
+        "Pro entdecken"
       ],
       "Banner_Dismiss": [
         "Upgrade-Banner schließen"
@@ -4115,6 +4115,12 @@
       ],
       "Preview": [
         "Vorschau"
+      ],
+      "Banner_UpgradeTitle": [
+        "Bringen Sie Ihre WordPress-Importe mit Pro noch weiter!"
+      ],
+      "Banner_ExplorePro": [
+        "Pro entdecken"
       ]
     }
   }

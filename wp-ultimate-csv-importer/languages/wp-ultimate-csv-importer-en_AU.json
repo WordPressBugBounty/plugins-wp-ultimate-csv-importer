@@ -1540,7 +1540,7 @@
         "Could not discard this import session."
       ],
       "Banner_UpgradeMessage": [
-        "Unlock updates, scheduling, advanced fields, and advanced import & export features with Pro. Get up to 22% OFF in our 15th Birthday Sale"
+        "Unlock scheduled imports, advanced custom fields, content updates, and powerful import & export capabilities."
       ],
       "Common_UpgradeToPro": [
         "Upgrade to Pro"
@@ -3871,7 +3871,7 @@
         "Get up to 22% OFF in our 15th Birthday Sale"
       ],
       "Banner_ViewDeals": [
-        "View Deals"
+        "Explore Pro"
       ],
       "Banner_Dismiss": [
         "Dismiss upgrade banner"
@@ -4115,6 +4115,12 @@
       ],
       "Preview": [
         "Preview"
+      ],
+      "Banner_UpgradeTitle": [
+        "Take your WordPress imports further with Pro!"
+      ],
+      "Banner_ExplorePro": [
+        "Explore Pro"
       ]
     }
   }

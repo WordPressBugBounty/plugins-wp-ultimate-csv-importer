@@ -1103,7 +1103,7 @@
         "提交咨询"
       ],
       "Banner_UpgradeMessage": [
-        "通过 Pro 解锁更新、定时任务、高级字段以及高级导入与导出功能。在 15 周年特惠活动中享受高达 22% 的优惠"
+        "解锁定时导入、高级自定义字段、内容更新以及强大的导入与导出功能。"
       ],
       "Common_UpgradeToPro": [
         "升级到 Pro"
@@ -2207,7 +2207,7 @@
         "在我们的 15 周年特惠活动中立享高达 22% 优惠"
       ],
       "Banner_ViewDeals": [
-        "查看特惠"
+        "探索 Pro"
       ],
       "Banner_Dismiss": [
         "关闭升级横幅"
@@ -5499,6 +5499,12 @@
       ],
       "Unauthorized": [
         "Unauthorized"
+      ],
+      "Banner_UpgradeTitle": [
+        "使用 Pro 让您的 WordPress 导入更上一层楼！"
+      ],
+      "Banner_ExplorePro": [
+        "探索 Pro"
       ]
     }
   }

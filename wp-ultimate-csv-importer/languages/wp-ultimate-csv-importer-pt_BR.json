@@ -1133,7 +1133,7 @@
         "Enviar consulta"
       ],
       "Banner_UpgradeMessage": [
-        "Desbloqueie atualizações, agendamento, campos avançados e recursos avançados de importação e exportação com o Pro. Obtenha até 22% de DESCONTO em nossa promoção de 15º aniversário"
+        "Desbloqueie importações agendadas, campos personalizados avançados, atualizações de conteúdo e recursos avançados de importação e exportação."
       ],
       "Common_UpgradeToPro": [
         "Atualizar para o Pro"
@@ -2219,7 +2219,7 @@
         "Ganhe até 22% de DESCONTO na nossa Promoção de 15º Aniversário"
       ],
       "Banner_ViewDeals": [
-        "Ver ofertas"
+        "Explorar o Pro"
       ],
       "Banner_Dismiss": [
         "Fechar banner de atualização"
@@ -5499,6 +5499,12 @@
       ],
       "Unauthorized": [
         "Unauthorized"
+      ],
+      "Banner_UpgradeTitle": [
+        "Leve suas importações do WordPress mais longe com o Pro!"
+      ],
+      "Banner_ExplorePro": [
+        "Explorar o Pro"
       ]
     }
   }

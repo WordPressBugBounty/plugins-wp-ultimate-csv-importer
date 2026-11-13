@@ -2761,7 +2761,7 @@
         "Woo vers Sure"
       ],
       "Banner_UpgradeMessage": [
-        "Débloquez les mises à jour, la planification, les champs avancés et les fonctionnalités d'importation & d'exportation avancées avec Pro. Obtenez jusqu'à 22% de RÉDUCTION lors de notre vente du 15ème anniversaire"
+        "Débloquez les importations planifiées, les champs personnalisés avancés, les mises à jour de contenu et de puissantes fonctionnalités d'importation et d'exportation."
       ],
       "Common_UpgradeToPro": [
         "Passer à la version Pro"
@@ -3778,7 +3778,7 @@
         "Obtenez jusqu'à 22 % de réduction lors de notre vente du 15e anniversaire"
       ],
       "Banner_ViewDeals": [
-        "Voir les offres"
+        "Explorer Pro"
       ],
       "Banner_Dismiss": [
         "Fermer la bannière de mise à niveau"
@@ -4118,6 +4118,12 @@
       ],
       "Preview": [
         "Aperçu"
+      ],
+      "Banner_UpgradeTitle": [
+        "Allez plus loin dans vos importations WordPress avec Pro !"
+      ],
+      "Banner_ExplorePro": [
+        "Explorer Pro"
       ]
     }
   }

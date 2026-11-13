@@ -1579,7 +1579,7 @@
         "Impossibile scartare questa sessione di importazione."
       ],
       "Banner_UpgradeMessage": [
-        "Sblocca aggiornamenti, pianificazione, campi avanzati e funzionalità avanzate di importazione ed esportazione con Pro. Ottieni fino al 22% di SCONTO per la vendita del nostro 15° compleanno"
+        "Sblocca importazioni pianificate, campi personalizzati avanzati, aggiornamenti dei contenuti e potenti funzionalità di importazione ed esportazione."
       ],
       "Modal_ProOnlyMessage": [
         "Questa funzionalità è disponibile solo nella versione Pro. Aggiorna ora per accedervi!"
@@ -3844,7 +3844,7 @@
         "Ottieni fino al 22% di sconto nei saldi del nostro 15º anniversario"
       ],
       "Banner_ViewDeals": [
-        "Vedi le offerte"
+        "Esplora Pro"
       ],
       "Banner_Dismiss": [
         "Chiudi banner di aggiornamento"
@@ -4118,6 +4118,12 @@
       ],
       "Preview": [
         "Anteprima"
+      ],
+      "Banner_UpgradeTitle": [
+        "Porta le tue importazioni WordPress a un livello superiore con Pro!"
+      ],
+      "Banner_ExplorePro": [
+        "Esplora Pro"
       ]
     }
   }

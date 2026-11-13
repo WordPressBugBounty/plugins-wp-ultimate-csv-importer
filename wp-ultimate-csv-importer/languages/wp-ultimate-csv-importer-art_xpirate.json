@@ -1540,7 +1540,7 @@
         "Could not discard this import session."
       ],
       "Banner_UpgradeMessage": [
-        "Unlock custom field plunderin', scheduled automation, bulk updates, and faster import/export with WP Ultimate CSV Importer Pro. Snag 20% off at checkout!"
+        "Unlock scheduled voyages, advanced custom booty, content updates, and mighty import & export powers."
       ],
       "Common_UpgradeToPro": [
         "Upgrade to Pro"
@@ -3871,7 +3871,7 @@
         "Get up to 22% OFF in our 15th Birthday Sale, matey!"
       ],
       "Banner_ViewDeals": [
-        "View Booty Deals"
+        "Explore Pro"
       ],
       "Banner_Dismiss": [
         "Dismiss banner"
@@ -4115,6 +4115,12 @@
       ],
       "Preview": [
         "Spyglass Preview"
+      ],
+      "Banner_UpgradeTitle": [
+        "Take yer WordPress imports further with Pro, matey!"
+      ],
+      "Banner_ExplorePro": [
+        "Explore Pro"
       ]
     }
   }

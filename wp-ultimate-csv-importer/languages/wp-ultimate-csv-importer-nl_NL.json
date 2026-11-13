@@ -1142,7 +1142,7 @@
         "Vraag verzenden"
       ],
       "Banner_UpgradeMessage": [
-        "Ontgrendel updates, planning, geavanceerde velden en geavanceerde import- & exportfuncties met Pro. Ontvang tot 22% KORTING in onze 15e verjaardagssale"
+        "Ontgrendel geplande imports, geavanceerde aangepaste velden, inhoudsupdates en krachtige import- en exportmogelijkheden."
       ],
       "Common_UpgradeToPro": [
         "Upgraden naar Pro"
@@ -2225,7 +2225,7 @@
         "Krijg tot 22% KORTING in onze 15e verjaardagssale"
       ],
       "Banner_ViewDeals": [
-        "Bekijk aanbiedingen"
+        "Ontdek Pro"
       ],
       "Banner_Dismiss": [
         "Upgrade-banner sluiten"
@@ -5499,6 +5499,12 @@
       ],
       "Unauthorized": [
         "Unauthorized"
+      ],
+      "Banner_UpgradeTitle": [
+        "Haal meer uit uw WordPress-imports met Pro!"
+      ],
+      "Banner_ExplorePro": [
+        "Ontdek Pro"
       ]
     }
   }

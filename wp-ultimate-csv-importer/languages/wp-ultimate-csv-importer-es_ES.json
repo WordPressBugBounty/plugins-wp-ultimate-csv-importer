@@ -1501,7 +1501,7 @@
         "No se pudo descartar esta sesión de importación."
       ],
       "Banner_UpgradeMessage": [
-        "Desbloquea actualizaciones, programación, campos avanzados y funciones avanzadas de importación y exportación con Pro. Obtén hasta un 22% de DESCUENTO en nuestra oferta del 15.º aniversario"
+        "Desbloquee importaciones programadas, campos personalizados avanzados, actualizaciones de contenido y potentes funciones de importación y exportación."
       ],
       "Common_UpgradeToPro": [
         "Actualizar a Pro"
@@ -3868,7 +3868,7 @@
         "Obtenga hasta un 22% de descuento en nuestra oferta por el 15.º aniversario"
       ],
       "Banner_ViewDeals": [
-        "Ver ofertas"
+        "Explorar Pro"
       ],
       "Banner_Dismiss": [
         "Descartar banner de actualización"
@@ -4118,6 +4118,12 @@
       ],
       "Preview": [
         "Vista previa"
+      ],
+      "Banner_UpgradeTitle": [
+        "¡Lleve sus importaciones de WordPress más allá con Pro!"
+      ],
+      "Banner_ExplorePro": [
+        "Explorar Pro"
       ]
     }
   }
