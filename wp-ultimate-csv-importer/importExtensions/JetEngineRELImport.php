@@ -49,7 +49,7 @@ class JetEngineRELImport {
         if(!empty($meta_key_exp[0])){
             foreach($meta_key_exp as $metkey){
                 if($mode != 'Insert'){
-                    $query = "SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE meta_key ='{$metkey}' and post_id = '{$pID}' ";
+                    $query = $wpdb->prepare("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE meta_key =%s and post_id = %s ", $metkey, $pID);
                     $get_metavalue = $wpdb->get_results($query);
                     foreach($get_metavalue as $metval){
                         $metaid = $metval->meta_value;
@@ -78,7 +78,7 @@ class JetEngineRELImport {
                         }
                     }
                     else{
-                        $query = "SELECT id FROM {$wpdb->prefix}posts WHERE post_title ='{$metavalues}' and post_status = 'publish' ORDER BY ID DESC";
+                        $query = $wpdb->prepare("SELECT id FROM {$wpdb->prefix}posts WHERE post_title =%s and post_status = 'publish' ORDER BY ID DESC", $metavalues);
                         $get_id = $wpdb->get_results($query);
 
                         $getids = $get_id[0];

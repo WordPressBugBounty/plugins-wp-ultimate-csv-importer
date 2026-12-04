@@ -78,7 +78,7 @@ class CommentsImport {
 			
 		$commentid = '';
 		$post_id = isset($data_array['comment_post_ID']) ? $data_array['comment_post_ID'] :'';
-		$post_exists = $wpdb->get_row("SELECT * FROM {$wpdb->prefix}posts WHERE id = '" . $post_id . "' and post_status in ('publish','draft','future','private','pending')", ARRAY_A);
+		$post_exists = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}posts WHERE id = %d and post_status in ('publish','draft','future','private','pending')", $post_id), ARRAY_A);
 		$valid_status = array('1', '0', 'spam');
 		if(empty($data_array['comment_approved'])) {
 			$data_array['comment_approved'] = 0;
@@ -166,7 +166,7 @@ class CommentsImport {
 				$returnArr['MODE'] = $mode;
 				return $returnArr;
 			} elseif ($mode === 'Update' && !$has_match && empty($check)) {
-				$ID_result = $wpdb->get_results("SELECT comment_ID FROM {$wpdb->prefix}comments WHERE comment_post_ID = $post_id order by comment_ID DESC ");
+				$ID_result = $wpdb->get_results($wpdb->prepare("SELECT comment_ID FROM {$wpdb->prefix}comments WHERE comment_post_ID = %d order by comment_ID DESC ", $post_id));
 				if (is_array($ID_result) && !empty($ID_result)) {
 					$result = $this->update_existing_comment($data_array, $ID_result[0]->comment_ID, $line_number, $log_table_name, $unikey_name, $unikey_value, $updated_count);
 					if ($result === false) {

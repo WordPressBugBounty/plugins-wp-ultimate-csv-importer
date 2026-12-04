@@ -282,7 +282,7 @@ class WooCommerceMetaImport {
 							$product_id = $product_id;
 						}
 						else{
-							$product_id = $wpdb->get_var("SELECT ID FROM {$wpdb->prefix}posts WHERE post_type = 'product' AND post_title = '$product_id' order by  ID Desc ");
+							$product_id = $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->prefix}posts WHERE post_type = 'product' AND post_title = %s order by  ID Desc ", $product_id));
 						}
 						$wpdb->insert($bundle_product_table, array('product_id' => $product_id, 'bundle_id' => $pID));
 					}
@@ -590,7 +590,7 @@ class WooCommerceMetaImport {
 			case 'variation_shipping_class' :
 
 				$class_name = $data_array[$ekey];
-				$class = $wpdb->get_results("SELECT term_id FROM {$wpdb->prefix}terms where name = '{$class_name}' ");
+				$class = $wpdb->get_results($wpdb->prepare("SELECT term_id FROM {$wpdb->prefix}terms where name = %s ", $class_name));
 				if(!empty($class)) {
 				$class_id = $class[0]->term_id;
 
@@ -611,11 +611,11 @@ class WooCommerceMetaImport {
 						$def_attribute = explode('|',$dattrkey);
 
 						$def_attr_label = $def_attribute[0];
-						$attri_name = $wpdb->get_results( "SELECT attribute_name FROM {$wpdb->prefix}woocommerce_attribute_taxonomies where attribute_label = '$def_attr_label' ");
+						$attri_name = $wpdb->get_results( $wpdb->prepare("SELECT attribute_name FROM {$wpdb->prefix}woocommerce_attribute_taxonomies where attribute_label = %s ", $def_attr_label));
 						$def_attribute_lower = 'pa_' . $attri_name[0]->attribute_name;
 
 						$default_attribute_value = $def_attribute[1];
-						$def_attri_value = $wpdb->get_var("SELECT slug FROM {$wpdb->prefix}terms WHERE name = '$default_attribute_value' ");
+						$def_attri_value = $wpdb->get_var($wpdb->prepare("SELECT slug FROM {$wpdb->prefix}terms WHERE name = %s ", $default_attribute_value));
 
 						$defAttribute[$def_attribute_lower] = $def_attri_value;	
 					}
@@ -632,12 +632,12 @@ class WooCommerceMetaImport {
 						$cus_attribute = explode('|',$cusattrkey);
 
 						$cus_attribute_label = $cus_attribute[0];
-						$attri_name = $wpdb->get_results( "SELECT attribute_name FROM {$wpdb->prefix}woocommerce_attribute_taxonomies where attribute_label = '$cus_attribute_label' ");
+						$attri_name = $wpdb->get_results( $wpdb->prepare("SELECT attribute_name FROM {$wpdb->prefix}woocommerce_attribute_taxonomies where attribute_label = %s ", $cus_attribute_label));
 						$custom_attributes_name='attribute_pa_'.$attri_name[0]->attribute_name;
 						$cus_attribute_lower = 'pa_' . $attri_name[0]->attribute_name;
 
 						$cus_attribute_value = $cus_attribute[1];
-						$cus_attri_value = $wpdb->get_var("SELECT slug FROM {$wpdb->prefix}terms WHERE name = '$cus_attribute_value' ");
+						$cus_attri_value = $wpdb->get_var($wpdb->prepare("SELECT slug FROM {$wpdb->prefix}terms WHERE name = %s ", $cus_attribute_value));
 						$result = update_post_meta($pID, $custom_attributes_name, $cus_attri_value);												
 						if($result){
 							$excerpt[] =  $attri_name[0]->attribute_name . ': ' . $cus_attri_value;
@@ -705,7 +705,7 @@ class WooCommerceMetaImport {
 							$product_id = $crosssell_ids;	
 						}
 						else{
-							$product_id = $wpdb->get_var("SELECT ID FROM {$wpdb->prefix}posts WHERE post_type = 'product' AND post_title = '$crosssell_ids' order by ID Desc ");
+							$product_id = $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->prefix}posts WHERE post_type = 'product' AND post_title = %s order by ID Desc ", $crosssell_ids));
 						}
 						$crosssell_id[]=$product_id;	
 					}
@@ -725,7 +725,7 @@ class WooCommerceMetaImport {
 							$product_id = $upsell_ids;	
 						}
 						else{
-							$product_id = $wpdb->get_var("SELECT ID FROM {$wpdb->prefix}posts WHERE post_type = 'product' AND post_title = '$upsell_ids' order by ID Desc ");
+							$product_id = $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->prefix}posts WHERE post_type = 'product' AND post_title = %s order by ID Desc ", $upsell_ids));
 						}
 						$upsell_id[]=$product_id;	
 					}
@@ -1177,7 +1177,7 @@ class WooCommerceMetaImport {
 					$count =count($taxy);
 					$count --;
 					global $wpdb;
-					$res = $wpdb->get_row("SELECT tax_rate_id from {$wpdb->prefix}woocommerce_tax_rates WHERE tax_rate_name = '$taxy[$count]'");
+					$res = $wpdb->get_row($wpdb->prepare("SELECT tax_rate_id from {$wpdb->prefix}woocommerce_tax_rates WHERE tax_rate_name = %s", $taxy[$count]));
 					$res1 = json_decode(json_encode($res),true);
 					$items =$res1['tax_rate_id'];
 				}
@@ -1221,7 +1221,7 @@ class WooCommerceMetaImport {
 							$count --;
 							$tax_label = $tax_name;
 							global $wpdb;
-							$res = $wpdb->get_row("SELECT tax_rate_id,tax_rate,tax_rate_compound from {$wpdb->prefix}woocommerce_tax_rates WHERE tax_rate_name = '$taxy[$count]'");
+							$res = $wpdb->get_row($wpdb->prepare("SELECT tax_rate_id,tax_rate,tax_rate_compound from {$wpdb->prefix}woocommerce_tax_rates WHERE tax_rate_name = %s", $taxy[$count]));
 							$res1 = json_decode(json_encode($res),true);
 						
 							foreach($taxData as $taxkey => $taxval){
@@ -1741,7 +1741,7 @@ class WooCommerceMetaImport {
 					$get_csvpro_settings = get_option('sm_uci_pro_settings');
 
 					$woo_attribute_name = $attribute['name'][$att];
-					$check_for_existing_attributes = $wpdb->get_var("SELECT attribute_id FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '$woo_attribute_name' ");
+					$check_for_existing_attributes = $wpdb->get_var($wpdb->prepare("SELECT attribute_id FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = %s ", $woo_attribute_name));
 					
 					if(empty($check_for_existing_attributes)){
 						$attrlabel = $attribute['name'][$att];
@@ -1870,7 +1870,7 @@ class WooCommerceMetaImport {
 			foreach($metaData['_product_attributes'] as $attrKey => $attrVal) {			
 				if($get_csvpro_settings['woocomattr'] == 'true'){	
 					$attrVal['name'] = str_replace( 'pa_' , '' , $attrVal['name']);
-					$get_attributeLabel = $wpdb->get_results( "SELECT attribute_id, attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '{$attrVal['name']}'" );                                                         
+					$get_attributeLabel = $wpdb->get_results( $wpdb->prepare("SELECT attribute_id, attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = %s", $attrVal['name']) );                                                         
 					$attrlabel = trim($attrVal['name']);
 					$attrslug = strtolower($attrlabel);
 					$attrslug = preg_replace('/\s/', '-', $attrslug);
@@ -1919,7 +1919,7 @@ class WooCommerceMetaImport {
 
 				elseif($get_csvpro_settings['woocomattr'] == 'false'){
 					$attrVal['name'] = str_replace( 'pa_' , '' , $attrVal['name']);
-					$get_attributeLabel = $wpdb->get_results( "SELECT attribute_id, attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = '{$attrVal['name']}'" );                                                         
+					$get_attributeLabel = $wpdb->get_results( $wpdb->prepare("SELECT attribute_id, attribute_label FROM {$wpdb->prefix}woocommerce_attribute_taxonomies WHERE attribute_name = %s", $attrVal['name']) );                                                         
 					$attrlabel = trim($attrVal['name']);
 					$attrslug = strtolower($attrlabel);
 					$attrslug = preg_replace('/\s/', '-', $attrslug);
@@ -2090,11 +2090,11 @@ class WooCommerceMetaImport {
 								$cus_attribute = explode('|',$cusattrkey);
 								
 								$cus_attribute_label = $cus_attribute[0];
-								$attri_name = $wpdb->get_results( "SELECT attribute_name FROM {$wpdb->prefix}woocommerce_attribute_taxonomies where attribute_label = '$cus_attribute_label' ");
+								$attri_name = $wpdb->get_results( $wpdb->prepare("SELECT attribute_name FROM {$wpdb->prefix}woocommerce_attribute_taxonomies where attribute_label = %s ", $cus_attribute_label));
 								$cus_attribute_lower = $attri_name[0]->attribute_name;
 	
 								$cus_attribute_value = $cus_attribute[1];
-								$cus_attri_value = $wpdb->get_var("SELECT slug FROM {$wpdb->prefix}terms WHERE name = '$cus_attribute_value' ");
+								$cus_attri_value = $wpdb->get_var($wpdb->prepare("SELECT slug FROM {$wpdb->prefix}terms WHERE name = %s ", $cus_attribute_value));
 								
 								if(empty($cus_attri_value)){
 									$cus_attri_value = '';

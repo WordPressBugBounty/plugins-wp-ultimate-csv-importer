@@ -44,7 +44,7 @@ class CustomerReviewsImport {
 		}
 
 		$post_id = $data_array['review_post'];
-		$post_exists = $wpdb->get_row("SELECT * FROM {$wpdb->prefix}posts WHERE id = '" . $post_id . "' and post_status in ('publish','draft','future','private','pending')", 'ARRAY_A');
+		$post_exists = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}posts WHERE id = %d and post_status in ('publish','draft','future','private','pending')", $post_id), 'ARRAY_A');
 		$get_available_plugin_lists = $mapping_instance->get_active_plugins();
 
 		$updated_row_counts = $helpers_instance->update_count($unikey_value,$unikey_name);
@@ -150,7 +150,7 @@ class CustomerReviewsImport {
 					update_post_meta($post_id, 'wpcr3_enable', 1);
 					update_post_meta($post_id, 'wpcr3_format', $reviewFormat);
 					if(in_array('wp-customer-reviews/wp-customer-reviews-3.php', $get_available_plugin_lists)) {
-						$query = "select *from {$wpdb->prefix}posts where ID = '{$data_array['review_id']}' and post_type = 'wpcr3_review'";
+						$query = $wpdb->prepare("select *from {$wpdb->prefix}posts where ID = %d and post_type = 'wpcr3_review'", $data_array['review_id']);
 						$id_results = $wpdb->get_results($query);
 						$reviewId = $id_results[0]->ID;
 						$review_date = current_time('mysql', 0);
@@ -235,7 +235,7 @@ class CustomerReviewsImport {
 							update_post_meta($reviewId, $metaKey, $metaValue);
 						}
 					} else {
-						$query = "select id from $wpdb->wpcreviews where (review_title = '{$data_array['review_title']}') and (page_id = '{$data_array['review_post']}') ";
+						$query = $wpdb->prepare("select id from $wpdb->wpcreviews where (review_title = %s) and (page_id = %d) ", $data_array['review_title'], $data_array['review_post']);
 						$id_results = $wpdb->get_results( $query );
 						$reviewId   = $id_results[0]->id;
 						if ( $reviewId == null ) {

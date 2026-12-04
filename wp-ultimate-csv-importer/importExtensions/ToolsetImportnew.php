@@ -51,7 +51,7 @@ class ToolsetNewImport {
                             $post = get_post($get_rel_vals[$i]);
                             global $wpdb;
                           
-                            $checkinter = "select intermediary_type,parent_types,child_types from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+                            $checkinter = $wpdb->prepare("select intermediary_type,parent_types,child_types from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
                             
                             $is_inter = $wpdb->get_results($checkinter);  
                             $is_intermediate = $is_inter[0]->intermediary_type;
@@ -70,13 +70,13 @@ class ToolsetNewImport {
 
                             
                             
-                            $pquery = "select id from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+                            $pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
                             $post = $wpdb->get_results($pquery);
                             
                             
                             //for version 3.4.1 and above
                             $parrelid = $get_rel_vals[$i];
-                            $parcon = "select group_id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$parrelid}'";
+                            $parcon = $wpdb->prepare("select group_id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $parrelid);
                             $parconid = $wpdb->get_results($parcon, ARRAY_A);
                             $childcon = "select group_id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$pID}'";
                             $childconid = $wpdb->get_results($childcon, ARRAY_A);
@@ -84,7 +84,7 @@ class ToolsetNewImport {
                                 $parent_id =$parconid[0]['group_id'];
                             }
                             else{
-                                $get_trid = $wpdb->get_results("select trid from {$wpdb->prefix}icl_translations where element_id ='$parrelid'");
+                                $get_trid = $wpdb->get_results($wpdb->prepare("select trid from {$wpdb->prefix}icl_translations where element_id =%s", $parrelid));
                                 if (class_exists('SitePress')) {
                                     $trid = $get_trid[0]->trid;
                                     if(empty($trid)){
@@ -100,7 +100,7 @@ class ToolsetNewImport {
                                     'domain' => 'posts',
                                     'wpml_trid' => $trid
                                 ));
-                                $pq = "select id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$parrelid}'";
+                                $pq = $wpdb->prepare("select id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $parrelid);
                                 $pqres = $wpdb->get_results($pq);
                                 $parent_id = $pqres[0]->id;
                                 $wpdb->query( "UPDATE {$wpdb->prefix}toolset_connected_elements set group_id = '$parent_id' where id = $parent_id");
@@ -134,7 +134,7 @@ class ToolsetNewImport {
                             }
                             if(!empty($is_intermediate)){
 
-                                $interpostquery ="select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+                                $interpostquery =$wpdb->prepare("select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
                                 $interpost = $wpdb->get_results($interpostquery);
                                 $array=array('post_title' => $interpost[0]->display_name_plural.': '.$pID.' - '.$get_rel_vals[$i],
                                 'post_type' => $interpost[0]->intermediary_type,'post_status'=> 'publish');
@@ -210,11 +210,11 @@ class ToolsetNewImport {
                             $pquery = "select * from {$wpdb->prefix}posts where post_title = '{$get_rel_value}' and post_status != 'trash'";
                         
                             $post = $wpdb->get_results($pquery, ARRAY_A);								
-                            $pquery = "select id from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+                            $pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
                             $post1 = $wpdb->get_results($pquery);  
                             
                           
-                            $checkinter = "select intermediary_type,parent_types,child_types from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+                            $checkinter = $wpdb->prepare("select intermediary_type,parent_types,child_types from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
                             $is_inter = $wpdb->get_results($checkinter); 
                             if(!empty($is_inter)){
                                 $is_intermediate = $is_inter[0]->intermediary_type;
@@ -320,7 +320,7 @@ class ToolsetNewImport {
 
                                     if(!empty($is_intermediate)){
 
-                                        $interpostquery ="select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+                                        $interpostquery =$wpdb->prepare("select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
                                         $interpost = $wpdb->get_results($interpostquery);
                                         $array=array('post_title' => $interpost[0]->display_name_plural.': '.$post[0]['ID'].' - '.$pID,
                                         'post_type' => $interpost[0]->intermediary_type,'post_status'=> 'publish');
@@ -588,7 +588,7 @@ class ToolsetNewImport {
                               
                                 if(!empty($is_intermediate)){
 
-                                    $interpostquery ="select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+                                    $interpostquery =$wpdb->prepare("select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
                                     $interpost = $wpdb->get_results($interpostquery);
                                     $array=array('post_title' => $interpost[0]->display_name_plural.': '.$post[0]['ID'].' - '.$pID,
                                     'post_type' => $interpost[0]->intermediary_type,'post_status'=> 'publish');
@@ -755,11 +755,11 @@ class ToolsetNewImport {
 		$row = $wpdb->delete($wpdb->prefix.'toolset_associations',array('intermediary_id' => $pID));
         if(intval($get_rel_vals[0])){
             $parrelid = $get_rel_vals[0];
-            $parcon = "select group_id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$parrelid}'";
+            $parcon = $wpdb->prepare("select group_id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $parrelid);
             $parconid = $wpdb->get_results($parcon, ARRAY_A);
           
             $childrelid =$get_rel_vals[1];
-            $childcon = "select group_id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$childrelid}'";
+            $childcon = $wpdb->prepare("select group_id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $childrelid);
             $childconid = $wpdb->get_results($childcon, ARRAY_A);
          
             if($parconid[0]['group_id']){
@@ -768,7 +768,7 @@ class ToolsetNewImport {
             else{
                 
                 if (class_exists('SitePress')) {
-                    $get_trid = $wpdb->get_results("select trid from {$wpdb->prefix}icl_translations where element_id ='$parrelid'");
+                    $get_trid = $wpdb->get_results($wpdb->prepare("select trid from {$wpdb->prefix}icl_translations where element_id =%s", $parrelid));
                     $trid = $get_trid[0]->trid;
                     if(empty($trid)){
                         $trid = 0;
@@ -783,7 +783,7 @@ class ToolsetNewImport {
                     'domain' => 'posts',
                     'wpml_trid' => $trid
                 ));
-                $pq = "select id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$parrelid}'";
+                $pq = $wpdb->prepare("select id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $parrelid);
                 $pqres = $wpdb->get_results($pq);
                 $parent_id = $pqres[0]->id;
                 $wpdb->query( "UPDATE {$wpdb->prefix}toolset_connected_elements set group_id = '$parent_id' where id = $parent_id");
@@ -796,7 +796,7 @@ class ToolsetNewImport {
             else{
                 
                 if (class_exists('SitePress')) {
-                    $get_trid = $wpdb->get_results("select trid from {$wpdb->prefix}icl_translations where element_id ='$childrelid'");
+                    $get_trid = $wpdb->get_results($wpdb->prepare("select trid from {$wpdb->prefix}icl_translations where element_id =%s", $childrelid));
                     $trid = $get_trid[0]->trid;
                     if(empty($trid)){
                         $trid = 0;
@@ -811,7 +811,7 @@ class ToolsetNewImport {
                     'domain' => 'posts',
                     'wpml_trid' => $trid
                 ));
-                $pq1 = "select id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$childrelid}'";
+                $pq1 = $wpdb->prepare("select id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $childrelid);
                 $pqres1 = $wpdb->get_results($pq1);
                 $child_id = $pqres1[0]->id;
                 //$wpdb->update($wpdb->toolset_connected_elements, ['group_id' => $child_id], ['id' => $child_id]);
@@ -850,24 +850,24 @@ class ToolsetNewImport {
             }
             $post = get_post($get_rel_vals[0]);
 
-            $pquery = "select id from {$wpdb->prefix}toolset_relationships where slug ='{$data_array['relationship_slug']}'";	
+            $pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $data_array['relationship_slug']);	
             $post = $wpdb->get_results($pquery);
             $wpdb->insert($wpdb->prefix.'toolset_associations',array('relationship_id' =>$post[0]->id ,'parent_id' => $parent_id ,'child_id' => $child_id
                         ,'intermediary_id' => $inter_id ));
 
         }else{
-            $pquery = "select * from {$wpdb->prefix}posts where post_title = '{$get_rel_vals[0]}' and post_status != 'trash'";	
+            $pquery = $wpdb->prepare("select * from {$wpdb->prefix}posts where post_title = %s and post_status != 'trash'", $get_rel_vals[0]);	
             $post = $wpdb->get_results($pquery,ARRAY_A);
          
-            $pqueryc = "select * from {$wpdb->prefix}posts where post_title = '{$get_rel_vals[1]}' and post_status != 'trash'";	
+            $pqueryc = $wpdb->prepare("select * from {$wpdb->prefix}posts where post_title = %s and post_status != 'trash'", $get_rel_vals[1]);	
             $postc = $wpdb->get_results($pqueryc,ARRAY_A);
           
             $parrelid = $post[0]['ID'];
             $childrelid =$postc[0]['ID'];
-            $parcon = "select group_id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$parrelid}'";
+            $parcon = $wpdb->prepare("select group_id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $parrelid);
             $parconid = $wpdb->get_results($parcon, ARRAY_A);
             
-            $childcon = "select group_id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$childrelid }'";
+            $childcon = $wpdb->prepare("select group_id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $childrelid);
             $childconid = $wpdb->get_results($childcon, ARRAY_A);
           
             if($parconid[0]['group_id']){
@@ -876,7 +876,7 @@ class ToolsetNewImport {
             else{
                 
                 if (class_exists('SitePress')) {
-                    $get_trid = $wpdb->get_results("select trid from {$wpdb->prefix}icl_translations where element_id ='$parrelid'");
+                    $get_trid = $wpdb->get_results($wpdb->prepare("select trid from {$wpdb->prefix}icl_translations where element_id =%s", $parrelid));
                     $trid = $get_trid[0]->trid;
                     if(empty($trid)){
                         $trid = 0;
@@ -891,7 +891,7 @@ class ToolsetNewImport {
                     'domain' => 'posts',
                     'wpml_trid' => $trid
                 ));
-                $pq = "select id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$parrelid}'";
+                $pq = $wpdb->prepare("select id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $parrelid);
                 $pqres = $wpdb->get_results($pq);
                 $parent_id = $pqres[0]->id;
                 $wpdb->query( "UPDATE {$wpdb->prefix}toolset_connected_elements set group_id = '$parent_id' where id = $parent_id");
@@ -904,7 +904,7 @@ class ToolsetNewImport {
             else{
                 
                 if (class_exists('SitePress')) {
-                    $get_trid = $wpdb->get_results("select trid from {$wpdb->prefix}icl_translations where element_id ='$childrelid'");
+                    $get_trid = $wpdb->get_results($wpdb->prepare("select trid from {$wpdb->prefix}icl_translations where element_id =%s", $childrelid));
                     $trid = $get_trid[0]->trid;
                     if(empty($trid)){
                         $trid = 0;
@@ -919,7 +919,7 @@ class ToolsetNewImport {
                     'domain' => 'posts',
                     'wpml_trid' => $trid
                 ));
-                $pq1 = "select id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$childrelid}'";
+                $pq1 = $wpdb->prepare("select id from {$wpdb->prefix}toolset_connected_elements where element_id =%s", $childrelid);
                 $pqres1 = $wpdb->get_results($pq1);
                 $child_id = $pqres1[0]->id;
                 $wpdb->query( "UPDATE {$wpdb->prefix}toolset_connected_elements set group_id = '$child_id' where id = $child_id");
@@ -957,7 +957,7 @@ class ToolsetNewImport {
                 $wpdb->query( "UPDATE {$wpdb->prefix}toolset_connected_elements set group_id = '$inter_id' where id = $inter_id");
                
             }
-            $pquery = "select id from {$wpdb->prefix}toolset_relationships where slug ='{$data_array['relationship_slug']}'";	
+            $pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $data_array['relationship_slug']);	
             $post1 = $wpdb->get_results($pquery);
             $rel_id = $post1[0]->id;
             $get_id = "select id  from {$wpdb->prefix}toolset_associations where parent_id=$parent_id and child_id =$child_id and relationship_id=$rel_id";

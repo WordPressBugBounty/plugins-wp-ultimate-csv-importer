@@ -164,7 +164,7 @@ class ToolsetImport {
 											$post = get_post($get_rel_vals[$i]);
 											
 											global $wpdb;
-											$pquery = "select id from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+											$pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
 											$post = $wpdb->get_results($pquery);
 											
 												$wpdb->insert($wpdb->prefix . 'toolset_associations', array(
@@ -189,7 +189,7 @@ class ToolsetImport {
 												$pquery = "select * from {$wpdb->prefix}posts where post_title = '{$get_rel_value}' and post_status != 'trash'";
 											
 												$post = $wpdb->get_results($pquery, ARRAY_A);								
-												$pquery = "select id from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+												$pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
 												 
 												$post1 = $wpdb->get_results($pquery);  
 											 
@@ -213,7 +213,7 @@ class ToolsetImport {
 															}
 															
 														}
-														$interpostquery ="select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+														$interpostquery =$wpdb->prepare("select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
 							                            $interpost = $wpdb->get_results($interpostquery);
 							                            $array=array('post_title' => $interpost[0]->display_name_plural.': '.$post[0]['ID'].'-'.$pID,
 							                            'post_type' => $interpost[0]->intermediary_type,'post_status'=> 'publish');
@@ -239,7 +239,7 @@ class ToolsetImport {
 												
 												else{
 													
-													$interpostquery ="select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug ='{$value}'";
+													$interpostquery =$wpdb->prepare("select display_name_plural,intermediary_type from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
 													$interpost = $wpdb->get_results($interpostquery);
 													$array=array('post_title' => $interpost[0]->display_name_plural.': '.$post[0]['ID'].'-'.$pID,
 														'post_type' => $interpost[0]->intermediary_type,'post_status'=> 'publish');
@@ -280,17 +280,17 @@ class ToolsetImport {
 		if(intval($get_rel_vals[0])){
 			$post = get_post($get_rel_vals[0]);
 
-			$pquery = "select id from {$wpdb->prefix}toolset_relationships where slug ='{$data_array['relationship_slug']}'";	
+			$pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $data_array['relationship_slug']);	
 			$post = $wpdb->get_results($pquery);
 			$wpdb->insert($wpdb->prefix.'toolset_associations',array('relationship_id' =>$post[0]->id ,'parent_id' => $get_rel_vals[0] ,'child_id' => $get_rel_vals[1]
 						,'intermediary_id' => $pID ));
 
 		}else{
-			$pquery = "select * from {$wpdb->prefix}posts where post_title = '{$get_rel_vals[0]}' and post_status != 'trash'";	
+			$pquery = $wpdb->prepare("select * from {$wpdb->prefix}posts where post_title = %s and post_status != 'trash'", $get_rel_vals[0]);	
 			$post = $wpdb->get_results($pquery,ARRAY_A);
-			$pqueryc = "select * from {$wpdb->prefix}posts where post_title = '{$get_rel_vals[1]}' and post_status != 'trash'";	
+			$pqueryc = $wpdb->prepare("select * from {$wpdb->prefix}posts where post_title = %s and post_status != 'trash'", $get_rel_vals[1]);	
 			$postc = $wpdb->get_results($pqueryc,ARRAY_A);
-			$pquery = "select id from {$wpdb->prefix}toolset_relationships where slug ='{$data_array['relationship_slug']}'";	
+			$pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $data_array['relationship_slug']);	
 			$post1 = $wpdb->get_results($pquery);
 				$wpdb->insert($wpdb->prefix.'toolset_associations',array('relationship_id' => $post1[0]->id,'parent_id' => $post[0]['ID'] ,'child_id' => $postc[0]['ID']
 						,'intermediary_id' => $pID));

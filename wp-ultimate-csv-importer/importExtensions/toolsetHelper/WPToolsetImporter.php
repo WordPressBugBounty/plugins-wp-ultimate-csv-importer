@@ -199,7 +199,7 @@ class WPToolsetImporter extends ToolsetImporter
 			if (is_numeric($fieldValue)) {
 				$field_Value=$fieldValue;
 			}elseif(is_string($fieldValue)){
-				$query = "SELECT id FROM {$wpdb->prefix}posts WHERE post_title ='{$fieldValue}' AND post_status='publish'";
+				$query = $wpdb->prepare("SELECT id FROM {$wpdb->prefix}posts WHERE post_title =%s AND post_status='publish'", $fieldValue);
 				$name = $wpdb->get_results($query);
 				if (!empty($name)) {
 					$field_Value=$name[0]->id;

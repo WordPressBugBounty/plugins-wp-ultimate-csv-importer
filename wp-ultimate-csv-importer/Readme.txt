@@ -4,8 +4,8 @@ Donate link: https://www.smackcoders.com/contact-us.html
 Tags: csv importer, wordpress importer, woocommerce product import, import export, xml import
 Requires at least: 5.0
 Tested up to: 7.1.4
-Stable tag: 9.3.2
-Version: 9.3.2
+Stable tag: 9.3.3
+Version: 9.3.3
 Requires PHP: 7.4
 Author URI: https://www.smackcoders.com/wp-ultimate-csv-importer-pro.html
 License: GPLv2 or later
@@ -876,6 +876,12 @@ Documentation is available here:
 
 == Changelog ==
 
+= 9.3.3 =
+* Security: Fixed SQL injection vulnerabilities in import queries for Comments, Customer Reviews, JetEngine Relations, WooCommerce, and Toolset by implementing prepared SQL statements.
+* Fixed: Resolved issues with WordPress custom fields not saving and restoring correctly in import mapping templates across Simple Mode, Advanced Mode, and Drag & Drop mapping.
+* Fixed: Improved WordPress custom field detection when third-party plugins are active, including the discovery of registered post and user meta keys.
+* Improved: Strengthened security and compatibility in JetEngine metadata unserialization, Meta Box helper checks, and SQL queries used for WordPress user meta detection.
+
 = 9.3.2 =
 
 * Security: Neutralize spreadsheet formula injection (CSV injection / CWE-1236) in exported files to prevent formula execution in spreadsheet applications.
@@ -987,7 +993,6 @@ Documentation is available here:
 
 == Upgrade Notice ==
 
-= 9.3.2 =
+= 9.3.3 =
 
-Upgrade for safer exports. This release neutralizes spreadsheet formula injection (CSV injection) in exported files.
-
+This update includes important security fixes for SQL injection vulnerabilities, improvements to WordPress custom field detection, and fixes for import mapping template compatibility. We recommend updating to the latest version for improved security, stability, and compatibility.

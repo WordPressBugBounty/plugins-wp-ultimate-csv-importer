@@ -258,7 +258,7 @@ class WooCommerceCoreImport {
 				if($check == 'ORDERID'){
 					$orderid = $data_array['ORDERID'];
 					$post_type = $data_array['post_type'];
-					$update_query = "select ID from {$wpdb->prefix}posts where ID = '$orderid' and post_type = '$post_type' order by ID DESC";
+					$update_query = $wpdb->prepare("select ID from {$wpdb->prefix}posts where ID = %d and post_type = %s order by ID DESC", $orderid, $post_type);
 					$ID_result = $wpdb->get_results($update_query);
 
 					if (is_array($ID_result) && !empty($ID_result)) {
@@ -332,7 +332,7 @@ class WooCommerceCoreImport {
 				if($check == 'COUPONID'){
 					$coupon_id = $data_array['COUPONID'];
 					$post_type = $data_array['post_type'];
-					$update_query = "select ID from {$wpdb->prefix}posts where ID = '$coupon_id' and post_type = '$post_type' and post_status not in('trash','draft') order by ID DESC";
+					$update_query = $wpdb->prepare("select ID from {$wpdb->prefix}posts where ID = %d and post_type = %s and post_status not in('trash','draft') order by ID DESC", $coupon_id, $post_type);
 					$ID_result = $wpdb->get_results($update_query);
 
 					if (is_array($ID_result) && !empty($ID_result)) {
@@ -423,7 +423,7 @@ class WooCommerceCoreImport {
 		else{
 			if($check == 'REFUNDID'){
 				$refund_id = $data_array['REFUNDID'];
-				$update_query = "select ID from {$wpdb->prefix}posts where ID = '$refund_id' and post_type = 'shop_order_refund' order by ID DESC";
+				$update_query = $wpdb->prepare("select ID from {$wpdb->prefix}posts where ID = %d and post_type = 'shop_order_refund' order by ID DESC", $refund_id);
 				$ID_result = $wpdb->get_results($update_query);
 				if (is_array($ID_result) && !empty($ID_result)) {
 					$retID = $ID_result[0]->ID;
