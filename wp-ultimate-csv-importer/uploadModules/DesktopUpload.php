@@ -447,7 +447,7 @@ class DesktopUpload implements Uploads{
 
 			
 		}		
-		$get_detail   = $wpdb->get_results("SELECT file_name FROM $file_table_name WHERE `hash_key` = '$hash_key'");
+		$get_detail   = $wpdb->get_results( $wpdb->prepare( "SELECT file_name FROM $file_table_name WHERE `hash_key` = %s", $hash_key ) );
 		$get_file_name = $get_detail[0]->file_name;
 		$get_hash = $wpdb->get_results("SELECT eventKey FROM $template_table_name");
 

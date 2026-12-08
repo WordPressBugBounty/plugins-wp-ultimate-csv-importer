@@ -55,13 +55,13 @@ class WooCommerceCoreImport {
 				if((!empty($term_details)) && ($term_details[0]->name != 'variable')){
 					
 					$core_instance->detailed_log[$line_number]['Message'] = "Skipped,Product is not variable in type.";
-					$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 					return array('MODE' => $mode,'ID' => '');					
 				}
 			} else {
 				$product_id = '';
 				$core_instance->detailed_log[$line_number]['Message'] = "Skipped,Product is not available.";
-					$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 					return array('MODE' => $mode,'ID' => '');
 			}			
 			if($mode == 'Insert'){
@@ -194,12 +194,12 @@ class WooCommerceCoreImport {
 				$parent_id = $wpdb->get_var( "SELECT post_parent FROM {$wpdb->prefix}posts WHERE id = '$variationid' " );								
 				$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Product ID: ' . $parent_id . '   Inserted Variation ID: ' . $variationid;				
 			}
-			$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");		
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );		
 			$returnArr = array( 'ID' => $variationid, 'MODE' => 'Inserted' );
 			return $returnArr;
 		} elseif ($type == 'update_using_variation_id' || $type == 'update_using_variation_sku' || $type == 'update_using_variation_id_and_sku') {
 			$core_instance->detailed_log[$line_number]['Message'] = 'Updated Variation ID: ' . $variation_id;
-			$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey'");
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey ) );
 
 			$returnArr = array( 'ID' => $variation_id, 'MODE' => 'Updated');			
 			return $returnArr;
@@ -247,11 +247,11 @@ class WooCommerceCoreImport {
 			
 			if(is_wp_error($retID) || $retID == '') {
 				$core_instance->detailed_log[$line_number]['Message'] = "Can't insert this Order. " . $retID->get_error_message();
-				$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 				return array('MODE' => $mode, 'ERROR_MSG' => $retID->get_error_message());
 			}
 			$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Order ID: ' . $retID;
-			$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );
 
 		} else {
 			if ($mode == 'Update') {
@@ -268,16 +268,16 @@ class WooCommerceCoreImport {
 						$mode_of_affect = 'Updated';
 
 						$core_instance->detailed_log[$line_number]['Message'] = 'Updated Order ID: ' . $retID;
-						$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey'");	
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey ) );	
 					} else{
 						
 							$core_instance->detailed_log[$line_number]['Message'] = "Skipped.";
-							$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+							$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 							return array('MODE' => $mode);
 					}
 				}else{
 					$core_instance->detailed_log[$line_number]['Message'] = "Skipped.";
-					$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 					return array('MODE' => $mode);
 					
 				}
@@ -322,11 +322,11 @@ class WooCommerceCoreImport {
 			
 			if(is_wp_error($retID) || $retID == '') {
 				$core_instance->detailed_log[$line_number]['Message'] = "Can't insert this Coupon. " . $retID->get_error_message();
-				$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 				return array('MODE' => $mode, 'ERROR_MSG' => $retID->get_error_message());
 			}
 			$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Coupon ID: ' . $retID;
-			$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );
 
 		} else {
 				if($check == 'COUPONID'){
@@ -342,16 +342,16 @@ class WooCommerceCoreImport {
 						$mode_of_affect = 'Updated';
 
 						$core_instance->detailed_log[$line_number]['Message'] = 'Updated Coupon ID: ' . $retID;
-						$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey'");			
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey ) );			
 					} else{
 						$core_instance->detailed_log[$line_number]['Message'] = "Skipped.";
-						$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 						return array('MODE' => $mode);
 					}
 				}
 				else{
 					$core_instance->detailed_log[$line_number]['Message'] = "Skipped.";
-					$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 					return array('MODE' => $mode);
 				}
 			//} 
@@ -412,11 +412,11 @@ class WooCommerceCoreImport {
 
 			if(is_wp_error($retID) || $retID == '') {
 				$core_instance->detailed_log[$line_number]['Message'] = "Can't insert this Refund. " . $retID->get_error_message();
-				$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 				return array('MODE' => $mode, 'ERROR_MSG' => $retID->get_error_message());
 			}
 			$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Refund ID: ' . $retID;
-			$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );
 
 		}
 		
@@ -434,11 +434,11 @@ class WooCommerceCoreImport {
 					$mode_of_affect = 'Updated';
 
 					$core_instance->detailed_log[$line_number]['Message'] = 'Updated Refund ID: ' . $retID;
-					$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey ) );
 				}else{
 					if($mode == 'Update'){
 						$core_instance->detailed_log[$line_number]['Message'] = "Skipped.";
-						$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 						return array('MODE' => $mode);
 					}
 					
@@ -447,7 +447,7 @@ class WooCommerceCoreImport {
 			}else{
 				if($mode == 'Update'){
 					$core_instance->detailed_log[$line_number]['Message'] = "Skipped.";
-					$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 					return array('MODE' => $mode);
 				}	
 			} 
@@ -512,7 +512,7 @@ class WooCommerceCoreImport {
 
 			if (!empty($result) || (!empty($duplicate_check))) {
 				$core_instance->detailed_log[$line_number]['Message'] = 'Skipped Product attribute';
-				$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 				$returnArr['Mode'] = $mode;
 				return $returnArr;
 			}else{
@@ -561,7 +561,7 @@ class WooCommerceCoreImport {
 				}
 
 				$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Product attribute ID: '.$id;
-				$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );
 			}
 			
 		}
@@ -617,12 +617,12 @@ class WooCommerceCoreImport {
 					}
 
 					$core_instance->detailed_log[$line_number]['Message'] = 'Updated Product attribute ID: '.$id;
-					$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey ) );
 					
 				} else{
 					if($mode == 'Update'){
 						$core_instance->detailed_log[$line_number]['Message'] = 'Skipped';
-						$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );
 						return array('MODE' => $mode);
 					}
 				}                                                             
@@ -667,7 +667,7 @@ class WooCommerceCoreImport {
 			if (!empty($termid)) {
 
 				$core_instance->detailed_log[$line_number]['Message'] = 'Skipped Product tag';
-				$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 				$returnArr['Mode'] = $mode;
 				return $returnArr;
 				#skipped
@@ -693,7 +693,7 @@ class WooCommerceCoreImport {
 				);
 				
 				$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Product tag ID: '.$id;
-				$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );
 			}
 		}
 		
@@ -726,10 +726,10 @@ class WooCommerceCoreImport {
 				);
 				
 				$core_instance->detailed_log[$line_number]['Message'] = 'Updated Product tag ID: '.$id;
-				$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey ) );
 			}else{
 				$core_instance->detailed_log[$line_number]['Message'] = 'Skipped.';
-				$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );
 				$returnArr['Mode'] = $mode;
 				return $returnArr;
 				//return array('MODE' => $mode);
@@ -874,7 +874,7 @@ class WooCommerceCoreImport {
 			if (isset($get_result) && is_array($get_result) && !empty($get_result)) {
 				#skipped
 				$core_instance->detailed_log[$line_number]['Message'] = "Skipped, Due to duplicate Product found!.";
-				$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 				return array('MODE' => $mode);
 			}else{
 				
@@ -887,7 +887,7 @@ class WooCommerceCoreImport {
 				if(is_wp_error($post_id) || $post_id == '') {
 					# skipped
 					$core_instance->detailed_log[$line_number]['Message'] = "Can't insert this Product. " . $post_id->get_error_message();
-					$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 					return array('MODE' => $mode);
 				}
 
@@ -895,18 +895,18 @@ class WooCommerceCoreImport {
 					global $wpdb;
 					$post_entries_table = $wpdb->prefix ."post_entries_table";
 					$file_table_name = $wpdb->prefix."smackcsv_file_events";
-					$get_id  = $wpdb->get_results( "SELECT file_name  FROM $file_table_name WHERE `$unikey_name` = '$unikey'");	
+					$get_id  = $wpdb->get_results( $wpdb->prepare( "SELECT file_name  FROM $file_table_name WHERE `" . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . "` = %s", $unikey ) );	
 					$file_name = $get_id[0]->file_name;
 					$wpdb->query( $wpdb->prepare( "INSERT INTO $post_entries_table (`ID`,`type`, `file_name`,`status`) VALUES ( %s,%s, %s,'Inserted')", $post_id, $type, $file_name ) );
 				}
 
 				$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Product ID: ' . $post_id . ', ' . $assigned_author;
-				$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );
 			}	
 		}	
 		if($mode == 'Update'){			
 			if(isset($core_instance->detailed_log[$line_number]['Message']) && preg_match("(Skipped)", $core_instance->detailed_log[$line_number]['Message']) !== 0) {					
-				$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 				$returnArr['MODE'] = $mode_of_affect;
 			}	
 			else {						
@@ -929,13 +929,13 @@ class WooCommerceCoreImport {
 					global $wpdb;
 					$post_entries_table = $wpdb->prefix ."post_entries_table";
 					$file_table_name = $wpdb->prefix."smackcsv_file_events";
-					$get_id  = $wpdb->get_results( "SELECT file_name  FROM $file_table_name WHERE `$unikey_name` = '$unikey'");	
+					$get_id  = $wpdb->get_results( $wpdb->prepare( "SELECT file_name  FROM $file_table_name WHERE `" . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . "` = %s", $unikey ) );	
 					$file_name = $get_id[0]->file_name;
 					$wpdb->query( $wpdb->prepare( "INSERT INTO $post_entries_table (`ID`,`type`, `file_name`,`status`) VALUES ( %s,%s, %s,'Updated')", $post_id, $type, $file_name ) );
 				}
 
 				$core_instance->detailed_log[$line_number]['Message'] = 'Updated Product ID: ' . $post_id . ', ' . $assigned_author;
-				$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey ) );
 
 			}else{
 				$posttitle = $data_array['post_title'];
@@ -947,23 +947,23 @@ class WooCommerceCoreImport {
 					if(is_wp_error($post_id) || $post_id == '') {
 						# skipped
 						$core_instance->detailed_log[$line_number]['Message'] = "Can't insert this Product. " . $post_id->get_error_message();
-						$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 						return array('MODE' => $mode);
 					}
 					if($unmatched_row == 'true'){
 						global $wpdb;
 						$post_entries_table = $wpdb->prefix ."post_entries_table";
 						$file_table_name = $wpdb->prefix."smackcsv_file_events";
-						$get_id  = $wpdb->get_results( "SELECT file_name  FROM $file_table_name WHERE `$unikey_name` = '$unikey'");	
+						$get_id  = $wpdb->get_results( $wpdb->prepare( "SELECT file_name  FROM $file_table_name WHERE `" . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . "` = %s", $unikey ) );	
 						$file_name = $get_id[0]->file_name;
 						$wpdb->query( $wpdb->prepare( "INSERT INTO $post_entries_table (`ID`,`type`, `file_name`,`status`) VALUES ( %s,%s, %s,'Inserted')", $post_id, $type, $file_name ) );
 					}
 					$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Product ID: ' . $post_id . ', ' . $assigned_author;
-					$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");	
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );	
 				}
 				else{
 					$core_instance->detailed_log[$line_number]["Message"] = "Skipped. SKU: ".$productsku."<br>";
-					$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey ) );
 					// return array('MODE' => $mode);
 				}
 				

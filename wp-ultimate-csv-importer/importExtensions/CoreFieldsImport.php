@@ -115,7 +115,12 @@ class CoreFieldsImport
 			if ($type == 'WooCommerce Product') {
 				$product_meta_data = $helpers_instance->get_header_values($meta_data, $header_array, $value_array);
 				//$result = $uci_woocomm_instance->woocommerce_product_import_new($post_values , $mode , $type, $unmatched_row, $check , $unikey_value , $unikey_name, $line_number, $acf ,$pods, $toolset,$header_array, $value_array,  $wpml_values,$poly_values,$update_based_on,$product_meta_data,$attr_data,$image_meta);	
-				$result = $woocommerce_core_instance->woocommerce_product_import($post_values, $mode, $type, $unmatched_row, $check, $unikey_value, $unikey_name, $line_number, null, null, null, $header_array, $value_array, $wpml_values);
+				// Same as orders: the addon applies the mapped ECOMMETA/ATTRMETA (SKU, prices, stock, attributes); the Free handler does not.
+				if (is_object($uci_woocomm_instance) && method_exists($uci_woocomm_instance, 'woocommerce_product_import')) {
+					$result = $uci_woocomm_instance->woocommerce_product_import($post_values, $mode, $check, $unikey_value, $unikey_name, $hash_key, $line_number, $unmatched_row, $header_array, $value_array, $wpml_values, $product_meta_data, $attr_data, $update_based_on, $duplicate_action);
+				} else {
+					$result = $woocommerce_core_instance->woocommerce_product_import($post_values, $mode, $type, $unmatched_row, $check, $unikey_value, $unikey_name, $line_number, null, null, null, $header_array, $value_array, $wpml_values);
+				}
 			}
 			if ($type == 'JetBooking') {
 
@@ -136,10 +141,17 @@ class CoreFieldsImport
 						$post_values['ORDERID'] = $resolved_match;
 					}
 				}
-				$result = $woocommerce_core_instance->woocommerce_orders_import($post_values, $mode, $check, $unikey_value, $unikey_name, $line_number);
+				// The Import WooCommerce addon builds orders via WC CRUD with the mapped ORDERMETA (billing, shipping, items); the Free handler only inserts a bare post.
+				if (is_object($uci_woocomm_instance) && method_exists($uci_woocomm_instance, 'woocommerce_orders_import')) {
+					$result = $uci_woocomm_instance->woocommerce_orders_import($post_values, $mode, $check, $unikey_value, $unikey_name, $line_number, $order_meta_data, $update_based_on, $duplicate_action);
+				} else {
+					$result = $woocommerce_core_instance->woocommerce_orders_import($post_values, $mode, $check, $unikey_value, $unikey_name, $line_number);
+				}
 			}
 			if ($type == 'WooCommerce Product Variations') {
-				$result = $woocommerce_core_instance->woocommerce_variations_import($post_values, $mode, $check, $unikey_value, $unikey_name, $line_number, null);
+				// The addon also updates an existing variation matched by PRODUCTID + VARIATIONSKU/VARIATIONID instead of inserting a duplicate.
+				$variations_handler = (is_object($uci_woocomm_instance) && method_exists($uci_woocomm_instance, 'woocommerce_variations_import')) ? $uci_woocomm_instance : $woocommerce_core_instance;
+				$result = $variations_handler->woocommerce_variations_import($post_values, $mode, $check, $unikey_value, $unikey_name, $line_number, null);
 			}
 			if ($type == 'WooCommerce Coupons') {
 				$result = $woocommerce_core_instance->woocommerce_coupons_import($post_values, $mode, $check, $unikey_value, $unikey_name, $line_number);
@@ -401,7 +413,7 @@ class CoreFieldsImport
 
 				$page = 'jet-cct-' . $type;
 				$dir = site_url() . '/wp-admin';
-				$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey_value'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey_value ) );
 				$cct_post_title = isset($post_values['post_title']) ? $post_values['post_title'] : '';
 
 				$this->detailed_log[$line_number]['Message'] = 'Inserted Custom Content Type ' . ' ID: ' . $post_id;
@@ -416,7 +428,7 @@ class CoreFieldsImport
 					$type = 'cct';
 					$post_entries_table = $wpdb->prefix . "ultimate_post_entries";
 					$file_table_name = $wpdb->prefix . "smackcsv_file_events";
-					$get_id = $wpdb->get_results("SELECT file_name  FROM $file_table_name WHERE `hash_key` = '$hash_key'");
+					$get_id = $wpdb->get_results( $wpdb->prepare( "SELECT file_name  FROM $file_table_name WHERE `hash_key` = %s", $hash_key ) );
 					$file_name = $get_id[0]->file_name;
 					$wpdb->query( $wpdb->prepare( "INSERT INTO $post_entries_table (`ID`,`type`, `file_name`,`status`) VALUES ( %s,%s, %s,'Inserted')", $post_id, $type, $file_name ) );
 				}
@@ -572,7 +584,7 @@ class CoreFieldsImport
 								$wpml_id[] = $wpml_result->ID;
 							}
 							$template_table_name = $wpdb->prefix . "ultimate_csv_importer_mappingtemplate";
-							$background_values = $wpdb->get_results("SELECT mapping FROM $template_table_name WHERE `eventKey` = '$hash_key' ");
+							$background_values = $wpdb->get_results( $wpdb->prepare( "SELECT mapping FROM $template_table_name WHERE `eventKey` = %s", $hash_key ) );
 							foreach ($background_values as $values) {
 								$mapped_fields_values = $values->mapping;
 							}
@@ -582,7 +594,7 @@ class CoreFieldsImport
 							$get_results = array();
 							$w = 0;
 							foreach ($wpml_id as $w_id) {
-								$languagecode = $wpdb->get_var("SELECT language_code FROM {$wpdb->prefix}icl_translations WHERE element_id = '$w_id'");
+								$languagecode = $wpdb->get_var( $wpdb->prepare( "SELECT language_code FROM {$wpdb->prefix}icl_translations WHERE element_id = %d", (int) $w_id ) );
 								if ($wpml_values['language_code'] == $languagecode) {
 									$get_results[$w]['ID'] = $w_id;
 
@@ -637,7 +649,7 @@ class CoreFieldsImport
 				$import_row_finished = false;
 
 				if ($update_based_on === 'skip' && !empty($check) && in_array($check, $core_match_fields, true) && !$has_match) {
-					$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 					$this->detailed_log[$line_number]['Message'] = 'Skipped. No matching record found.';
 					$this->detailed_log[$line_number]['state'] = 'Skipped';
 					$import_row_finished = true;
@@ -646,7 +658,7 @@ class CoreFieldsImport
 				if (!$import_row_finished && $mode == 'Insert' && $update_based_on === 'normal') {
 					$orig_img_src = [];
 					if ($has_match && !empty($check) && $duplicate_action === 'skip') {
-						$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 						$this->detailed_log[$line_number]['Message'] = "Skipped, Due to duplicate found!.";
 						$this->detailed_log[$line_number]['state'] = 'Skipped';
 						$import_row_finished = true;
@@ -658,7 +670,7 @@ class CoreFieldsImport
 							set_post_format($post_id, $format);
 						}
 						wp_update_post($post_values);
-						$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey_value'");
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey_value ) );
 						$post_values['specific_author'] = isset($post_values['specific_author']) ? $post_values['specific_author'] : '';
 						$this->detailed_log[$line_number]['Message'] = 'Updated ' . $post_values['post_type'] . ' ID: ' . $post_id . ', ' . $post_values['specific_author'];
 						$this->detailed_log[$line_number]['id'] = $post_id;
@@ -676,7 +688,7 @@ class CoreFieldsImport
 									$active[] = $lang->tag;
 								}
 								$template_table_name = $wpdb->prefix . "ultimate_csv_importer_mappingtemplate";
-								$background_values = $wpdb->get_results("SELECT mapping FROM $template_table_name WHERE `eventKey` = '$hash_key' ");
+								$background_values = $wpdb->get_results( $wpdb->prepare( "SELECT mapping FROM $template_table_name WHERE `eventKey` = %s", $hash_key ) );
 								foreach ($background_values as $values) {
 									$mapped_fields_values = $values->mapping;
 								}
@@ -710,7 +722,7 @@ class CoreFieldsImport
 							global $wpdb;
 							$post_entries_table = $wpdb->prefix . "ultimate_post_entries";
 							$file_table_name = $wpdb->prefix . "smackcsv_file_events";
-							$get_id = $wpdb->get_results("SELECT file_name  FROM $file_table_name WHERE `hash_key` = '$hash_key'");
+							$get_id = $wpdb->get_results( $wpdb->prepare( "SELECT file_name  FROM $file_table_name WHERE `hash_key` = %s", $hash_key ) );
 							$file_name = $get_id[0]->file_name;
 							$wpdb->query( $wpdb->prepare( "INSERT INTO $post_entries_table (`ID`,`type`, `file_name`,`status`) VALUES ( %s,%s, %s,'Inserted')", $post_id, $type, $file_name ) );
 						}
@@ -826,9 +838,9 @@ class CoreFieldsImport
 									$this->detailed_log[$line_number]['state'] = 'Skipped';
 								}
 							}
-							$fields = $wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+							$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 						} else {
-							$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey_value'");
+							$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey_value ) );
 							$post_values['specific_author'] = isset($post_values['specific_author']) ? $post_values['specific_author'] : '';
 
 							$content = $this->openAI_response;
@@ -983,12 +995,12 @@ class CoreFieldsImport
 							global $wpdb;
 							$post_entries_table = $wpdb->prefix . "ultimate_post_entries";
 							$file_table_name = $wpdb->prefix . "smackcsv_file_events";
-							$get_id = $wpdb->get_results("SELECT file_name  FROM $file_table_name WHERE `hash_key` = '$hash_key'");
+							$get_id = $wpdb->get_results( $wpdb->prepare( "SELECT file_name  FROM $file_table_name WHERE `hash_key` = %s", $hash_key ) );
 							$file_name = $get_id[0]->file_name;
 							$wpdb->query( $wpdb->prepare( "INSERT INTO $post_entries_table (`ID`,`type`, `file_name`,`status`) VALUES ( %s,%s, %s,'Updated')", $post_id, $type, $file_name ) );
 						}
 
-						$fields = $wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey_value'");
+						$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey_value ) );
 						$this->detailed_log[$line_number]['Message'] = sprintf(
 							/* translators: 1: post type, 2: updated post ID, 3: author info */
 							__( 'Updated %1$s ID: %2$d, %3$s', 'wp-ultimate-csv-importer' ),
@@ -999,7 +1011,7 @@ class CoreFieldsImport
 						$this->detailed_log[$line_number]['id'] = $post_id;
 						$this->detailed_log[$line_number]['state'] = 'Updated';
 					} elseif ($update_based_on === 'skip') {
-						$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 						$this->detailed_log[$line_number]['Message'] = __( 'Skipped. No matching record found.', 'wp-ultimate-csv-importer' );
 						$this->detailed_log[$line_number]['state'] = 'Skipped';
 					} else {
@@ -1018,9 +1030,9 @@ class CoreFieldsImport
 								$this->detailed_log[$line_number]['Message'] = "Can't insert this " . $post_values['post_type'];
 								$this->detailed_log[$line_number]['state'] = 'Skipped';
 							}
-							$fields = $wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+							$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 						} else {
-							$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey_value'");
+							$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey_value ) );
 							$this->detailed_log[$line_number]['Message'] = 'Inserted ' . $post_values['post_type'] . ' ID: ' . $post_id . ', ' . $post_values['specific_author'];
 						}
 					}
@@ -1087,12 +1099,12 @@ class CoreFieldsImport
 								}
 								if (!empty($attachment_id[0]['ID'])) {
 									$table_name = $wpdb->prefix . 'smackcsv_file_events';
-									$file_name = $wpdb->get_var("SELECT file_name FROM $table_name WHERE hash_key = '$hash_key'");
+									$file_name = $wpdb->get_var( $wpdb->prepare( "SELECT file_name FROM $table_name WHERE hash_key = %s", $hash_key ) );
 									$shortcode_table = $wpdb->prefix . "ultimate_csv_importer_shortcode_manager";
 									$attach_id = $attachment_id[0]['ID'];
-									$check_id = $wpdb->get_results("SELECT ID FROM {$wpdb->prefix}posts WHERE ID ='{$attach_id}' AND post_title ='image-failed' AND post_type = 'attachment'", ARRAY_A);
+									$check_id = $wpdb->get_results( $wpdb->prepare( "SELECT ID FROM {$wpdb->prefix}posts WHERE ID = %d AND post_title = 'image-failed' AND post_type = 'attachment'", (int) $attach_id ), ARRAY_A );
 									if (!empty($check_id)) {
-										$failed_ids = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager WHERE post_id='{$post_id}' AND media_id = '{$attach_id}' AND image_shortcode = 'Featured_image_'");
+										$failed_ids = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager WHERE post_id = %d AND media_id = %d AND image_shortcode = 'Featured_image_'", (int) $post_id, (int) $attach_id ) );
 										if (!empty($failed_ids) && $failed_ids[0]->post_id != $post_id) {
 											$attach_id = $failed_ids[0]->media_id;
 											CoreFieldsImport::$media_instance->store_failed_image_ids($attach_id);
@@ -1210,14 +1222,14 @@ class CoreFieldsImport
 	{
 		global $wpdb;
 		$post_values = [];
-		$get_result = $wpdb->get_results("SELECT post_content FROM {$wpdb->prefix}posts where ID = $id", ARRAY_A);
+		$get_result = $wpdb->get_results( $wpdb->prepare( "SELECT post_content FROM {$wpdb->prefix}posts where ID = %d", (int) $id ), ARRAY_A );
 		$post_values['post_content'] = htmlspecialchars_decode($get_result[0]['post_content']);
-		$get_result = $wpdb->get_results("SELECT original_image FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager where post_id = $id", ARRAY_A);
+		$get_result = $wpdb->get_results( $wpdb->prepare( "SELECT original_image FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager where post_id = %d", (int) $id ), ARRAY_A );
 		foreach ($get_result as $result) {
 			$orig_img_src[] = $result['original_image'];
 		}
 
-		$get_results = $wpdb->get_results("SELECT image_shortcode FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager where post_id = $id", ARRAY_A);
+		$get_results = $wpdb->get_results( $wpdb->prepare( "SELECT image_shortcode FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager where post_id = %d", (int) $id ), ARRAY_A );
 
 		foreach ($get_results as $results) {
 			$origs_img_src[] = $results['image_shortcode'];
@@ -1230,7 +1242,7 @@ class CoreFieldsImport
 		}
 		if (is_array($attach_id)) {
 			foreach ($attach_id as $att_key => $att_val) {
-				$get_guid[] = $wpdb->get_results("SELECT `guid` FROM {$wpdb->prefix}posts WHERE post_type = 'attachment' and ID =  $att_val ", ARRAY_A);
+				$get_guid[] = $wpdb->get_results( $wpdb->prepare( "SELECT `guid` FROM {$wpdb->prefix}posts WHERE post_type = 'attachment' and ID = %d", (int) $att_val ), ARRAY_A );
 				foreach ($origs_img_src as $img_src) {
 					$result = str_replace($img_src, ' ', $post_values['post_content']);
 				}

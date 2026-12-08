@@ -417,14 +417,11 @@ class MediaHandling{
 				$image_title = str_replace(' ', '-', trim($imagename));
 				// Replace dots with dashes and ensure lowercase
 				$fil_name = strtolower(str_replace('.', '-', $image_title));
-				// Remove any characters that are not alphanumeric, dashes, or underscores
 				$fil_name = preg_replace('/[^a-z0-9-_]/', '', $fil_name);
-				$fil_name = esc_sql($fil_name);
-				$guid_like = esc_sql('%' . $wpdb->esc_like($fimg_name) . '%');
 				if (!empty($media_handle['media_settings']['title'])) {
 					$image_title   = $media_handle['media_settings']['title'];
 				}
-				$get_id = $wpdb->get_results("SELECT ID FROM {$wpdb->prefix}posts WHERE post_type = 'attachment' AND post_name = '$fil_name' LIMIT 1", ARRAY_A);
+				$get_id = $wpdb->get_results( $wpdb->prepare( "SELECT ID FROM {$wpdb->prefix}posts WHERE post_type = 'attachment' AND post_name = %s LIMIT 1", $fil_name ), ARRAY_A );
 				if (!empty($get_id)) {
 					$attach_id = $get_id[0]['ID'];
 					$this->overwrite($attach_id, $img_url);
@@ -474,7 +471,7 @@ class MediaHandling{
 		if (!empty($list_of_images)) {
 			foreach ($list_of_images as $list_key => $list_val) {
 				if (!empty($list_val['hash_key'])) {
-					$file_name = $wpdb->get_results("select file_name from {$wpdb->prefix}smackcsv_file_events where hash_key = '{$list_val['hash_key']}'", ARRAY_A);
+					$file_name = $wpdb->get_results( $wpdb->prepare( "SELECT file_name FROM {$wpdb->prefix}smackcsv_file_events WHERE hash_key = %s", $list_val['hash_key'] ), ARRAY_A );
 				}
 
 				$filename[$list_key] = $file_name[0]['file_name'];
@@ -891,7 +888,7 @@ class MediaHandling{
 			if ($i > 0) {
 				usleep(350000 * $i);
 			}
-			$response = wp_remote_get($url, $args);
+			$response = SecurityHelper::safe_remote_get($url, $args);
 			if (is_wp_error($response)) {
 				$last = $response;
 				continue;
@@ -1207,7 +1204,8 @@ class MediaHandling{
 					$image_file_name = str_replace(' ', '-', $image_file_name);
 					$image_file_name = preg_replace('/[^a-zA-Z0-9._\-]/', '', $image_file_name);
 				}
-				$attachment_id = $wpdb->get_var("SELECT ID FROM $wpdb->posts WHERE post_type = 'attachment' AND guid LIKE '%" . esc_sql($wpdb->esc_like($image_file_name)) . "%'");
+				$like_image = '%' . $wpdb->esc_like( $image_file_name ) . '%';
+				$attachment_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_type = 'attachment' AND guid LIKE %s", $like_image ) );
 				if ($attachment_id != false) {
 					$fimg_name = $image_file_name;
 				} else {
@@ -1250,12 +1248,12 @@ class MediaHandling{
 				} else if (empty($media_id) && empty($media_type)) {
 					$attach_id = $attachment_ids[0]['ID'];
 					$table_name = $wpdb->prefix . 'smackcsv_file_events';
-					$post_title = $wpdb->get_var("SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = '{$post_id}' AND post_status != 'trash'");
-					$file_name = $wpdb->get_var("SELECT file_name FROM $table_name WHERE hash_key = '$hashkey'");
+					$post_title = $wpdb->get_var( $wpdb->prepare( "SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = %d AND post_status != 'trash'", (int) $post_id ) );
+					$file_name = $wpdb->get_var( $wpdb->prepare( "SELECT file_name FROM $table_name WHERE hash_key = %s", $hashkey ) );
 					$shortcode_table = $wpdb->prefix . "ultimate_csv_importer_shortcode_manager";
 					$check_id = $wpdb->get_results($wpdb->prepare("SELECT ID FROM {$wpdb->prefix}posts WHERE ID =%s AND post_title ='image-failed' AND post_type = 'attachment' AND guid LIKE %s", $attach_id, '%' . $wpdb->esc_like($f_img_check) . '%'), ARRAY_A);
 					if (!empty($check_id)) {
-						$failed_ids = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager WHERE post_id='{$post_id}' AND media_id = '{$attach_id}'");
+						$failed_ids = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager WHERE post_id = %d AND media_id = %d", (int) $post_id, (int) $attach_id ) );
 						if (!empty($failed_ids) && $failed_ids[0]->post_id != $post_id) {
 							$attach_id = $check_id[0]['ID'];
 							$insert_status = $wpdb->insert(
@@ -1308,7 +1306,7 @@ class MediaHandling{
 
 					if (!empty($wpml_array['language_code'])) {
 						$lang_code = $wpml_array['language_code'];
-						$image_trid_id = $wpdb->get_var("SELECT trid FROM {$wpdb->prefix}icl_translations WHERE element_type = 'post_attachment' AND element_id = $attachment_id ");
+						$image_trid_id = $wpdb->get_var( $wpdb->prepare( "SELECT trid FROM {$wpdb->prefix}icl_translations WHERE element_type = 'post_attachment' AND element_id = %d", (int) $attachment_id ) );
 						$image_lang_id = $wpdb->get_var($wpdb->prepare("SELECT element_id FROM {$wpdb->prefix}icl_translations WHERE element_type = 'post_attachment' AND trid = %d AND language_code = %s ", $image_trid_id, $lang_code));
 						return $image_lang_id;
 					} else {
@@ -1361,7 +1359,7 @@ class MediaHandling{
 		$response = null;
 		$rawdata = '';
 		$fetch_url = null;
-		if (strstr($f_img, 'https://drive.google.com')) {
+		if (strpos($f_img, 'https://drive.google.com/') === 0) {
 
 			if (strstr($f_img, 'https://drive.google.com/uc?export=download&id')) {
 				$rawdata = file_get_contents($f_img);
@@ -1418,7 +1416,7 @@ class MediaHandling{
 				return null;
 			}
 			return $attach_id;
-		} else if (strstr($f_img, 'https://www.dropbox.com/')) {
+		} else if (strpos($f_img, 'https://www.dropbox.com/') === 0) {
 			$page_content = file_get_contents($f_img);
 			$dom_obj = new \DOMDocument();
 			$dom_obj->loadHTML($page_content);
@@ -1651,7 +1649,7 @@ class MediaHandling{
 
 		if (!empty($wpml_array['language_code']) && empty($media_id)) {
 			$lang_code = $wpml_array['language_code'];
-			$image_trid_id = $wpdb->get_var("SELECT trid FROM {$wpdb->prefix}icl_translations WHERE element_type = 'post_attachment' AND element_id = $attach_id ");
+			$image_trid_id = $wpdb->get_var( $wpdb->prepare( "SELECT trid FROM {$wpdb->prefix}icl_translations WHERE element_type = 'post_attachment' AND element_id = %d", (int) $attach_id ) );
 
 			$image_lang_id = $wpdb->get_var($wpdb->prepare("SELECT element_id FROM {$wpdb->prefix}icl_translations WHERE element_type = 'post_attachment' AND trid = %d AND language_code = %s ", $image_trid_id, $lang_code));
 			return $image_lang_id;
@@ -1716,7 +1714,7 @@ class MediaHandling{
 				}
 				if ($attachvalid != null && isset($media_handle[$plugin . '_gallery_file_name'][$attachid])) {
 					global $wpdb;
-					$guid = $wpdb->get_results("select guid from {$wpdb->prefix}posts where ID= '$attachvalid'", ARRAY_A);
+					$guid = $wpdb->get_results( $wpdb->prepare( "SELECT guid FROM {$wpdb->prefix}posts WHERE ID = %d", (int) $attachvalid ), ARRAY_A );
 					$dirname = date('Y') . '/' . date('m');
 					$file_type = wp_check_filetype($guid[0]['guid'], null);
 					$ext = '.' . $file_type['ext'];
@@ -1758,7 +1756,7 @@ class MediaHandling{
 			}
 			if ($attach_id != null && isset($media_handle[$plugin . '_gallery_file_name'][0])) {
 				global $wpdb;
-				$guid = $wpdb->get_results("select guid from {$wpdb->prefix}posts where ID= '$attach_id'", ARRAY_A);
+				$guid = $wpdb->get_results( $wpdb->prepare( "SELECT guid FROM {$wpdb->prefix}posts WHERE ID = %d", (int) $attach_id ), ARRAY_A );
 				$dirname = date('Y') . '/' . date('m');
 				$file_type = wp_check_filetype($guid[0]['guid'], null);
 				$ext = '.' . $file_type['ext'];
@@ -1804,7 +1802,7 @@ class MediaHandling{
 				}
 				if ($attachvalid != null && isset($media_handle[$plugin . '_file_name'][$attachid])) {
 					global $wpdb;
-					$guid = $wpdb->get_results("select guid from {$wpdb->prefix}posts where ID= '$attachvalid'", ARRAY_A);
+					$guid = $wpdb->get_results( $wpdb->prepare( "SELECT guid FROM {$wpdb->prefix}posts WHERE ID = %d", (int) $attachvalid ), ARRAY_A );
 					$dirname = date('Y') . '/' . date('m');
 					$file_type = wp_check_filetype($guid[0]['guid'], null);
 					$ext = '.' . $file_type['ext'];
@@ -1846,7 +1844,7 @@ class MediaHandling{
 			}
 			if ($attach_id != null && isset($media_handle[$plugin . '_file_name'][0])) {
 				global $wpdb;
-				$guid = $wpdb->get_results("select guid from {$wpdb->prefix}posts where ID= '$attach_id'", ARRAY_A);
+				$guid = $wpdb->get_results( $wpdb->prepare( "SELECT guid FROM {$wpdb->prefix}posts WHERE ID = %d", (int) $attach_id ), ARRAY_A );
 				$dirname = date('Y') . '/' . date('m');
 				$file_type = wp_check_filetype($guid[0]['guid'], null);
 				$ext = '.' . $file_type['ext'];
@@ -1875,7 +1873,7 @@ class MediaHandling{
 	function overwrite($post_id, $img_url)
 	{
 		global $wpdb;
-		$sql = "SELECT post_mime_type FROM {$wpdb->prefix}posts WHERE ID = $post_id";
+		$sql = $wpdb->prepare( "SELECT post_mime_type FROM {$wpdb->prefix}posts WHERE ID = %d", (int) $post_id );
 		list($current_filetype) = $wpdb->get_row($sql, ARRAY_N);
 		$current_filename = wp_get_attachment_url($post_id);
 		$current_guid = $current_filename;
@@ -1962,8 +1960,14 @@ class MediaHandling{
 		$new_guid = str_replace($current_filename, $new_filename, $current_guid);
 		$post_date = gmdate('Y-m-d H:i:s');
 		$sql = $wpdb->prepare(
-			"UPDATE {$wpdb->prefix}posts SET post_title = '$new_filetitle', post_name = '$new_filetitle', guid = '$new_guid', post_mime_type = '$new_filetype', post_date = '$post_date', post_date_gmt = '$post_date' WHERE ID = %d;",
-			$post_id
+			"UPDATE {$wpdb->prefix}posts SET post_title = %s, post_name = %s, guid = %s, post_mime_type = %s, post_date = %s, post_date_gmt = %s WHERE ID = %d;",
+			$new_filetitle,
+			$new_filetitle,
+			$new_guid,
+			$new_filetype,
+			$post_date,
+			$post_date,
+			(int) $post_id
 		);
 		$wpdb->query($sql);
 		$sql = $wpdb->prepare(
@@ -1975,8 +1979,9 @@ class MediaHandling{
 		// Make new postmeta _wp_attached_file
 		$new_meta_name = str_replace($current_filename, $new_filename, $old_meta_name);
 		$sql = $wpdb->prepare(
-			"UPDATE {$wpdb->prefix}postmeta SET meta_value = '$new_meta_name' WHERE meta_key = '_wp_attached_file' AND post_id = %d;",
-			$post_id
+			"UPDATE {$wpdb->prefix}postmeta SET meta_value = %s WHERE meta_key = '_wp_attached_file' AND post_id = %d;",
+			$new_meta_name,
+			(int) $post_id
 		);
 		$wpdb->query($sql);
 		$new_metadata = wp_generate_attachment_metadata($post_id, $new_file);
@@ -1996,10 +2001,11 @@ class MediaHandling{
 			foreach ($rs as $rows) {
 				$number_of_updates = $number_of_updates + 1;
 				$post_content = $rows["post_content"];
-				$post_content = addslashes(str_replace($search_urls, $replace_urls, $post_content));
+				$post_content = str_replace($search_urls, $replace_urls, $post_content);
 				$sql = $wpdb->prepare(
-					"UPDATE {$wpdb->prefix}posts SET post_content = '$post_content' WHERE ID = %d;",
-					$rows["ID"]
+					"UPDATE {$wpdb->prefix}posts SET post_content = %s WHERE ID = %d;",
+					$post_content,
+					(int) $rows["ID"]
 				);
 				$wpdb->query($sql);
 			}
@@ -2170,7 +2176,7 @@ class MediaHandling{
 		global $wpdb;
 		$acf_wpname_element = isset($acf_wpname_element) ? $acf_wpname_element : '';
 		$table_name = $wpdb->prefix . 'smackcsv_file_events';
-		$file_name = $wpdb->get_var("SELECT file_name FROM $table_name WHERE hash_key = '$hash_key'");
+		$file_name = $wpdb->get_var( $wpdb->prepare( "SELECT file_name FROM $table_name WHERE hash_key = %s", $hash_key ) );
 		$get_path_values = $this->get_filename_path($acf_csv_name, $media_type);
 		$uploaddir_path = $get_path_values['uploaddir_path'] ?? '';
 		$uploaddir_url = $get_path_values['uploaddir_url'] ?? '';
@@ -2182,7 +2188,7 @@ class MediaHandling{
 		}
 
 		if (isset($post_id) && !empty($acf_csv_name) && !empty($plugin)) {
-			$post_title = $wpdb->get_var("SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = '{$post_id}' AND post_status != 'trash'");
+			$post_title = $wpdb->get_var( $wpdb->prepare( "SELECT post_title FROM {$wpdb->prefix}posts WHERE ID = %d AND post_status != 'trash'", (int) $post_id ) );
 			$shortcode_table = $wpdb->prefix . "ultimate_csv_importer_shortcode_manager";
 			$failed_ids = $wpdb->get_results($wpdb->prepare("SELECT post_title, post_id, image_shortcode, media_id, original_image FROM {$wpdb->prefix}ultimate_csv_importer_shortcode_manager WHERE image_shortcode = 'Featured_image_' AND post_id = %s AND original_image = %s", $post_id, $acf_csv_name));
 			if ($plugin == 'inline') {

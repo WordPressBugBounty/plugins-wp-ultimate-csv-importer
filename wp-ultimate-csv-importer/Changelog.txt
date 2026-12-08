@@ -1,6 +1,11 @@
 == Changelog ==
 
 Full version history for WP Ultimate CSV Importer. Releases 8.0 and later are listed in readme.txt.
+= 9.3.4 =
+Security: Fixed SQL injection vulnerabilities in import, mapping, and CLI queries by using prepared SQL statements (#478)
+Security: Fixed PHP object injection by safely unserializing CSV values in Elementor, JetBooking, and custom field imports (#479, #480)
+Security: Fixed server-side request forgery (SSRF) by validating the URL and every redirect in URL file imports and remote image downloads (#479, #480)
+
 = 9.3.3 =
 Security: Fixed SQL injection vulnerabilities in Comments, Customer Reviews, JetEngine Relations, WooCommerce, and Toolset import queries by preparing SQL statements with $wpdb->prepare() (#475)
 Fixed: WordPress custom fields not saving and restoring properly in import mapping templates across Simple Mode, Advanced Mode, and Drag & Drop mapping screens

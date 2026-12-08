@@ -100,7 +100,7 @@ class MediaImport {
 				$attach_id = MediaImport::$media_instance->image_meta_table_entry($line_number,$data_array, '', '',$img, $hash_key, 'Media', 'Media','','','','','','','',$media_type);
 			}else{
 				$core_instance->detailed_log[$line_number]['Message'] = "The provided image file is empty. Double-check your import file and retry";
-				$wpdb->query( "UPDATE $import_detail_table_name SET failed = $failed_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $import_detail_table_name SET failed = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $failed_count, $unikey ) );
 				return array('MODE' => $mode, 'ERROR_MSG' =>"Can't insert this Image" );
 			}
 
@@ -130,7 +130,7 @@ class MediaImport {
 				}
 				$core_instance->media_log[$line_number] = $data;
 				$core_instance->detailed_log[$line_number]['state'] = 'Failed';
-				$wpdb->query( "UPDATE $import_detail_table_name SET failed = $failed_count WHERE $unikey_name = '$unikey'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $import_detail_table_name SET failed = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $failed_count, $unikey ) );
 				return array('MODE' => $mode, 'ERROR_MSG' =>"Can't insert this Image" );
 			}else{
 				if($media_type == 'Local'){
@@ -143,7 +143,7 @@ class MediaImport {
 					$core_instance->detailed_log[$line_number]['Message'] = 'Inserted Image ID: ' . $attach_id .' FileName: '.$file_name;
 				}
 				$core_instance->detailed_log[$line_number]['state'] = 'Inserted';
-				$wpdb->query( "UPDATE $import_detail_table_name SET created = $created_count WHERE $unikey_name = '$unikey'");				
+				$wpdb->query( $wpdb->prepare( "UPDATE $import_detail_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey ) );				
 			}
 
 		}	

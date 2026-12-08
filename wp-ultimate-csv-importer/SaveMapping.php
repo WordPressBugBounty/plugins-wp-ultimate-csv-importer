@@ -236,7 +236,7 @@ class SaveMapping
 		}
 
 		$log_table_name = $wpdb->prefix . "import_detail_log";
-		$wpdb->query( "UPDATE $log_table_name SET running = 0  WHERE hash_key = '$hash_key'");
+		$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET running = 0 WHERE hash_key = %s", $hash_key ) );
 		$response['pause_state'] = true;
 		echo wp_json_encode($response);
 		wp_die();
@@ -252,7 +252,7 @@ class SaveMapping
 		$response = [];
 		$hash_key = sanitize_key($_POST['HashKey']);
 		$log_table_name = $wpdb->prefix . "import_detail_log";
-		$wpdb->query( "UPDATE $log_table_name SET running = 1  WHERE hash_key = '$hash_key'");
+		$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET running = 1 WHERE hash_key = %s", $hash_key ) );
 
 		if (class_exists(ImportResumeService::class)) {
 			$resume_svc = ImportResumeService::getInstance();
@@ -684,7 +684,7 @@ class SaveMapping
 		$importlog_table_name = $wpdb->prefix . "import_log_detail";
 		$file_table_name = $wpdb->prefix . "smackcsv_file_events";
 
-		$file_records = $wpdb->get_results("SELECT mode FROM $file_table_name WHERE hash_key = '$hash_key' ", ARRAY_A);
+		$file_records = $wpdb->get_results( $wpdb->prepare( "SELECT mode FROM $file_table_name WHERE hash_key = %s", $hash_key ), ARRAY_A );
 		$mode = $file_records[0]['mode'];
 
 		if ($mode == 'Insert') {
@@ -694,8 +694,8 @@ class SaveMapping
 			$method = 'Update';
 		}
 
-		$total_records = $wpdb->get_results("SELECT file_name , total_records , processing_records ,status ,remaining_records , filesize , created , updated , skipped , failed FROM $log_table_name WHERE hash_key = '$hash_key' ", ARRAY_A);
-		$log_records = $wpdb->get_results("SELECT message , status , verify , categories , tags FROM $importlog_table_name WHERE  hash_key = '$hash_key' ", ARRAY_A);
+		$total_records = $wpdb->get_results( $wpdb->prepare( "SELECT file_name , total_records , processing_records ,status ,remaining_records , filesize , created , updated , skipped , failed FROM $log_table_name WHERE hash_key = %s", $hash_key ), ARRAY_A );
+		$log_records = $wpdb->get_results( $wpdb->prepare( "SELECT message , status , verify , categories , tags FROM $importlog_table_name WHERE hash_key = %s", $hash_key ), ARRAY_A );
 
 		$response['success'] = true;
 		$response['file_name'] = $total_records[0]['file_name'];
@@ -884,7 +884,7 @@ class SaveMapping
 		$template_table_name = $wpdb->prefix . "ultimate_csv_importer_mappingtemplate";
 		$log_table_name = $wpdb->prefix . "import_detail_log";
 		$response = [];
-		$get_id = $wpdb->get_results("SELECT id , mode ,file_name , total_rows FROM $file_table_name WHERE `hash_key` = '$hash_key'");
+		$get_id = $wpdb->get_results( $wpdb->prepare( "SELECT id , mode ,file_name , total_rows FROM $file_table_name WHERE `hash_key` = %s", $hash_key ) );
 		$get_mode = $get_id[0]->mode;
 		$total_rows = $get_id[0]->total_rows;
 		$page_number = isset($_POST['PageNumber']) ? intval(sanitize_text_field($_POST['PageNumber'])) : 0;
@@ -993,7 +993,7 @@ class SaveMapping
 		}
 		$mapped_fields_values = '';
 		$mapping_filter = '';
-		$background_values = $wpdb->get_results("SELECT mapping , mapping_filter, module  FROM $template_table_name WHERE `eventKey` = '$hash_key' ");
+		$background_values = $wpdb->get_results( $wpdb->prepare( "SELECT mapping , mapping_filter, module FROM $template_table_name WHERE `eventKey` = %s", $hash_key ) );
 		if (!empty($background_values)) {
 			foreach ($background_values as $values) {
 				$mapped_fields_values = $values->mapping;
@@ -1276,10 +1276,10 @@ class SaveMapping
 								}
 
 								$remaining_records = max(0, $total_rows - $i);
-								$fields = $wpdb->query( "UPDATE $log_table_name SET processing_records = $i , remaining_records = $remaining_records , status = 'Processing' WHERE hash_key = '$hash_key'");
+								$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET processing_records = %d , remaining_records = %d , status = 'Processing' WHERE hash_key = %s", (int) $i, (int) $remaining_records, $hash_key ) );
 
 								if ($i >= $total_rows || $page_number >= $total_pages) {
-									$fields = $wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
+									$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = %s", $hash_key ) );
 								}
 								if (is_countable($core_instance->detailed_log) && count($core_instance->detailed_log) > $file_iteration) {
 									$log_manager_instance->get_event_log($hash_key, $file_name, $file_extension, $get_mode, $total_rows, $selected_type, $core_instance->detailed_log, $addHeader);
@@ -1480,10 +1480,10 @@ class SaveMapping
 							}
 
 							$remaining_records = max(0, $total_rows - $i);
-							$fields = $wpdb->query( "UPDATE $log_table_name SET processing_records = $i , remaining_records = $remaining_records , status = 'Processing' WHERE hash_key = '$hash_key'");
+							$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET processing_records = %d , remaining_records = %d , status = 'Processing' WHERE hash_key = %s", (int) $i, (int) $remaining_records, $hash_key ) );
 
 							if ($i >= $total_rows || $page_number >= $total_pages) {
-								$fields = $wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
+								$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = %s", $hash_key ) );
 							}
 							if (is_countable($core_instance->detailed_log) && count($core_instance->detailed_log) > $file_iteration) {
 								$log_manager_instance->get_event_log($hash_key, $file_name, $file_extension, $get_mode, $total_rows, $selected_type, $core_instance->detailed_log, $addHeader);
@@ -1501,7 +1501,7 @@ class SaveMapping
 						$i++;
 					}
 				}
-				$running = $wpdb->get_row("SELECT running FROM $log_table_name WHERE hash_key = '$hash_key' ");
+				$running = $wpdb->get_row( $wpdb->prepare( "SELECT running FROM $log_table_name WHERE hash_key = %s", $hash_key ) );
 				$check_pause = $running->running;
 				if ($check_pause == 0) {
 					if ($resume_svc) {
@@ -1713,10 +1713,10 @@ class SaveMapping
 						$helpers_instance->get_post_ids($post_id, $hash_key);
 
 						$remaining_records = $total_rows - $i;
-						$fields = $wpdb->query( "UPDATE $log_table_name SET processing_records = $i , remaining_records = $remaining_records , status = 'Processing' WHERE hash_key = '$hash_key'");
+						$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET processing_records = %d , remaining_records = %d , status = 'Processing' WHERE hash_key = %s", (int) $i, (int) $remaining_records, $hash_key ) );
 
 						if ($i == $total_rows) {
-							$fields = $wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
+							$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = %s", $hash_key ) );
 						}
 						if (is_countable($core_instance->detailed_log) && count($core_instance->detailed_log) > $file_iteration) {
 							$log_manager_instance->get_event_log($hash_key, $file_name, $file_extension, $get_mode, $total_rows, $selected_type, $core_instance->detailed_log, $addHeader);
@@ -1733,7 +1733,7 @@ class SaveMapping
 
 					$i++;
 				}
-				$running = $wpdb->get_row("SELECT running FROM $log_table_name WHERE hash_key = '$hash_key' ");
+				$running = $wpdb->get_row( $wpdb->prepare( "SELECT running FROM $log_table_name WHERE hash_key = %s", $hash_key ) );
 				$check_pause = $running->running;
 				if ($check_pause == 0) {
 					if ($resume_svc) {
@@ -1824,10 +1824,10 @@ class SaveMapping
 					$line_numbers = $i + 1;
 					//$remaining_records = $total_rows - $line_numbers;
 					$remaining_records = max($total_rows - $line_numbers, 0);
-					$wpdb->query( "UPDATE $log_table_name SET processing_records = $line_numbers, remaining_records = $remaining_records, status = 'Processing' WHERE hash_key = '$hash_key'");
+					$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET processing_records = %d, remaining_records = %d, status = 'Processing' WHERE hash_key = %s", (int) $line_numbers, (int) $remaining_records, $hash_key ) );
 
 					if ($i == $total_rows - 1) {
-						$wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
+						$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = %s", $hash_key ) );
 					}
 					if (is_countable($core_instance->detailed_log) && count($core_instance->detailed_log) > $file_iteration) {
 						$log_manager_instance->get_event_log($hash_key, $file_name, $file_extension, $get_mode, $total_rows, $selected_type, $core_instance->detailed_log, $addHeader);
@@ -1843,7 +1843,7 @@ class SaveMapping
 				}
 				$i++;
 			}
-			$running = $wpdb->get_row("SELECT running FROM $log_table_name WHERE hash_key = '$hash_key' ");
+			$running = $wpdb->get_row( $wpdb->prepare( "SELECT running FROM $log_table_name WHERE hash_key = %s", $hash_key ) );
 			$check_pause = $running->running;
 			if ($check_pause == 0) {
 				if ($resume_svc) {
@@ -2281,13 +2281,13 @@ class SaveMapping
 						$helpers_instance->get_post_ids($post_id, $hash_key);
 
 						$import_table_name = $wpdb->prefix . "import_postID";
-						$medias_fields = $wpdb->query( "INSERT INTO $import_table_name (post_id , line_number) VALUES ($post_id  , $line_number )");
+						$medias_fields = $wpdb->query( $wpdb->prepare( "INSERT INTO $import_table_name (post_id , line_number) VALUES (%d  , %d )", (int) $post_id, (int) $line_number ) );
 
 						$remaining_records = $total_rows - $line_number;
-						$fields = $wpdb->query( "UPDATE $log_table_name SET processing_records = $line_number , remaining_records = $remaining_records , status = 'Processing' WHERE hash_key = '$hash_key'");
+						$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET processing_records = %d , remaining_records = %d , status = 'Processing' WHERE hash_key = %s", (int) $line_number, (int) $remaining_records, $hash_key ) );
 
 						if ($line_number == $total_rows) {
-							$fields = $wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
+							$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = %s", $hash_key ) );
 						}
 
 						if (count($core_instance->detailed_log) > $file_iteration) {
@@ -2362,13 +2362,13 @@ class SaveMapping
 						$helpers_instance->get_post_ids($post_id, $hash_key);
 
 						$import_table_name = $wpdb->prefix . "import_postID";
-						$medias_fields = $wpdb->query( "INSERT INTO $import_table_name (post_id , line_number) VALUES ($post_id  , $line_number )");
+						$medias_fields = $wpdb->query( $wpdb->prepare( "INSERT INTO $import_table_name (post_id , line_number) VALUES (%d  , %d )", (int) $post_id, (int) $line_number ) );
 
 						$remaining_records = $total_rows - $line_number;
-						$fields = $wpdb->query( "UPDATE $log_table_name SET processing_records = $line_number , remaining_records = $remaining_records , status = 'Processing' WHERE hash_key = '$hash_key'");
+						$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET processing_records = %d , remaining_records = %d , status = 'Processing' WHERE hash_key = %s", (int) $line_number, (int) $remaining_records, $hash_key ) );
 
 						if ($line_number == $total_rows) {
-							$fields = $wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
+							$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = %s", $hash_key ) );
 						}
 
 						if (count($core_instance->detailed_log) > $file_iteration) {
@@ -2473,10 +2473,10 @@ class SaveMapping
 				$helpers_instance->get_post_ids($post_id, $hash_key);
 				$line_numbers = $line_number + 1;
 				$remaining_records = $total_rows - $line_numbers;
-				$fields = $wpdb->query( "UPDATE $log_table_name SET processing_records = $line_number + 1 , remaining_records = $remaining_records, status = 'Processing' WHERE hash_key = '$hash_key'");
+				$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET processing_records = %d , remaining_records = %d, status = 'Processing' WHERE hash_key = %s", (int) $line_number + 1, (int) $remaining_records, $hash_key ) );
 
 				if ($line_number == $total_rows - 1) {
-					$fields = $wpdb->query( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = '$hash_key'");
+					$fields = $wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET status = 'Completed' WHERE hash_key = %s", $hash_key ) );
 				}
 
 				if (count($core_instance->detailed_log) > $file_iteration) {
@@ -3223,13 +3223,13 @@ class SaveMapping
 			}
 		}
 		$template_table_name = $wpdb->prefix . "ultimate_csv_importer_mappingtemplate";
-		$background_values = $wpdb->get_results("SELECT module  FROM $template_table_name WHERE `eventKey` = '$hash_key' ");
+		$background_values = $wpdb->get_results( $wpdb->prepare( "SELECT module  FROM $template_table_name WHERE `eventKey` = %s", $hash_key ) );
 		foreach ($background_values as $values) {
 			$selected_type = $values->module;
 		}
 		update_option('sm_bulk_import_free_iteration_limit', $fileiteration);
 		$file_table_name = $wpdb->prefix . "smackcsv_file_events";
-		$get_id = $wpdb->get_results("SELECT id , mode ,file_name , total_rows FROM $file_table_name WHERE `hash_key` = '$hash_key'");
+		$get_id = $wpdb->get_results( $wpdb->prepare( "SELECT id , mode ,file_name , total_rows FROM $file_table_name WHERE `hash_key` = %s", $hash_key ) );
 		$total_rows = isset($get_id[0]->total_rows) ? $get_id[0]->total_rows : 0;
 		$file_name = isset($get_id[0]->file_name) ? $get_id[0]->file_name : '';
 		$file_extension = pathinfo($file_name, PATHINFO_EXTENSION);

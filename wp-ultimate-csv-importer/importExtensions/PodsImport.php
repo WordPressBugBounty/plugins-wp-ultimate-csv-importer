@@ -123,8 +123,8 @@ class PodsImport {
 
 				global $sitepress;
 				if($sitepress != null && is_plugin_active('wpml-ultimate-importer/wpml-ultimate-importer.php')){
-					$wpdb->prepare("UPDATE {$wpdb->prefix}posts SET post_parent = $pID WHERE ID = $gallery_ids[0]");
-					$image_id = $gallery_ids[0];
+					$image_id = (int) $gallery_ids[0];
+					$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}posts SET post_parent = %d WHERE ID = %d", (int) $pID, $image_id ) );
 					$meta_value = array('posts'=> array($pID));
 					update_post_meta( $image_id, '_wpml_media_usage', $meta_value);               
 				}	

@@ -41,7 +41,7 @@ class WordpressCustomImport {
                 if ($importType != 'Users') {
                     if ($importType === 'WooCommerce Orders' && function_exists('wc_get_order')) {
                         if (is_serialized($custom_value)) {
-                            $custom_value = maybe_unserialize($custom_value);
+                            $custom_value = ImportHelpers::safe_unserialize($custom_value);
                         }
                         if (is_array($custom_value) || is_object($custom_value)) {
                             $custom_value = wp_json_encode($custom_value);

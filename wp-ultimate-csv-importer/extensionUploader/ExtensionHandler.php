@@ -409,7 +409,9 @@ class ExtensionHandler{
 		}
 		global $wpdb;
 		$table_name = $wpdb->prefix ."smackcsv_file_events";
-		$fields = $wpdb->get_results("UPDATE $table_name SET total_rows=$total_rows WHERE hash_key = '$hashkey'");
+		$total_rows = isset( $total_rows ) ? (int) $total_rows : 0;
+		$type       = isset( $type ) ? $type : null;
+		$wpdb->query( $wpdb->prepare( "UPDATE $table_name SET total_rows = %d WHERE hash_key = %s", $total_rows, $hashkey ) );
 		return $type;
 
 	}

@@ -234,6 +234,7 @@ class UrlUpload implements Uploads
 				curl_setopt($curlCh, CURLOPT_FOLLOWLOCATION, true);
 				curl_setopt($curlCh, CURLOPT_FAILONERROR, true);
 				curl_setopt($curlCh, CURLOPT_MAXREDIRS, 10);
+				SecurityHelper::guard_curl_redirects($curlCh);
 				curl_setopt($curlCh, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
 				curl_setopt($curlCh, CURLOPT_CUSTOMREQUEST, 'GET');
 				curl_setopt($curlCh, CURLOPT_SSL_VERIFYPEER, true);

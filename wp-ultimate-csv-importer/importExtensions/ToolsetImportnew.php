@@ -205,9 +205,9 @@ class ToolsetNewImport {
                         
                         }
                         else{                            
-                           $get_rel_value = $wpdb->_real_escape($get_rel_vals[$i]);
+                           $get_rel_value = $get_rel_vals[$i];
                         
-                            $pquery = "select * from {$wpdb->prefix}posts where post_title = '{$get_rel_value}' and post_status != 'trash'";
+                            $pquery = $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}posts WHERE post_title = %s AND post_status != 'trash'", $get_rel_value );
                         
                             $post = $wpdb->get_results($pquery, ARRAY_A);								
                             $pquery = $wpdb->prepare("select id from {$wpdb->prefix}toolset_relationships where slug =%s", $value);
@@ -228,7 +228,7 @@ class ToolsetNewImport {
                             }
 
                         
-                            $parent_typequery = "select type from {$wpdb->prefix}toolset_type_sets where set_id ='{$is_parenttype}'";
+                            $parent_typequery = $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}toolset_type_sets WHERE set_id = %s", $is_parenttype );
                             $partyperes = $wpdb->get_results($parent_typequery);
                             if(!empty( $partyperes)) {
                                 $parent_type =  $partyperes[0]->type;
@@ -239,7 +239,7 @@ class ToolsetNewImport {
                             
                          
 
-                            $child_typequery = "select type from {$wpdb->prefix}toolset_type_sets where set_id ='{$is_childtype}'";
+                            $child_typequery = $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}toolset_type_sets WHERE set_id = %s", $is_childtype );
                             $childtyperes = $wpdb->get_results($child_typequery);  
                             
                             if(!empty($childtyperes)){
@@ -255,7 +255,7 @@ class ToolsetNewImport {
                                     global $wpdb;
                                     //new
                                     //parentid
-                                    $parcon = "select group_id from {$wpdb->prefix}toolset_connected_elements where element_id ='{$pID}'";
+                                    $parcon = $wpdb->prepare( "SELECT group_id FROM {$wpdb->prefix}toolset_connected_elements WHERE element_id = %d", (int) $pID );
                                     $parconid = $wpdb->get_results($parcon, ARRAY_A);
                                   
                                     if($parconid[0]['group_id']){

@@ -459,7 +459,7 @@ class EventsManagerImport
 				}
 				$ticket_start=$ticketrecurringstart . ' ' .$tickstart;
 				$ticket_end=$ticketrecurringend . ' ' .$tickend;
-				$ticket_query="select ticket_id from {$wpdb->prefix}em_tickets where event_id=$event_id";
+				$ticket_query = $wpdb->prepare( "SELECT ticket_id FROM {$wpdb->prefix}em_tickets WHERE event_id = %d", (int) $event_id );
 				
 				$ticket_result = $wpdb->get_results($ticket_query);
 				$event_id = '';
@@ -467,7 +467,7 @@ class EventsManagerImport
 					$ticket_id = $ticket_result[0]->ticket_id;
 				}
 				if(isset($recurring_id)){
-					$recur_query = "select event_id from {$wpdb->prefix}em_events where (post_id = '{$recurring_id}')";
+					$recur_query = $wpdb->prepare( "SELECT event_id FROM {$wpdb->prefix}em_events WHERE post_id = %d", (int) $recurring_id );
 					$event_result = $wpdb->get_results($event_query);
 					$event_id = '';
 					if ($event_result) {
@@ -519,13 +519,13 @@ class EventsManagerImport
 							$wpdb->insert("{$wpdb->prefix}em_events", array('post_id' => $recurring_id, 'event_name' => $event_name, 'event_slug' => $recur_slug, 'event_owner' => $event_owner, 'event_start_date' => $recurr_date, 'event_end_date' => $recurr_enddate, 'event_all_day' => $eventday, 'event_start_time' => $event_start_time, 'event_end_time' => $event_end_time, 'event_start' => $recur_start_time1, 'event_end' => $recur_end_time1, 'event_rsvp_date' => $event_rsvp_date, 'event_rsvp_time' => $event_rsvp_time, 'event_rsvp_spaces' => $event_rsvp_spaces, 'event_spaces' => $event_spaces, 'post_content' => $post_content, 'event_rsvp' => 1, 'location_id' => $location_id, 'event_date_created' => $data_array['post_date'], 'event_date_modified' => $date, 'recurrence_id' => $event_id, 'recurrence' => $recurrence, 'recurrence_interval' => $recurr_int, 'recurrence_freq' => $recurr_freq, 'recurrence_byday' => $recurr_byday, 'recurrence_byweekno' => $recurr_byweek, 'recurrence_days' => NULL, 'recurrence_rsvp_days' => NULL, 'event_status' => 1, 'blog_id' => null, 'group_id' => 0));
 						}
 
-						$recur_query = "select event_id from {$wpdb->prefix}em_events where (post_id = '{$recurring_id}')";
+						$recur_query = $wpdb->prepare( "SELECT event_id FROM {$wpdb->prefix}em_events WHERE post_id = %d", (int) $recurring_id );
 						$recur_result = $wpdb->get_results($recur_query);
 						$recur_id = '';
 						if ($recur_result) {
 							$recur_id = $recur_result[0]->event_id;
 						}
-						$event_query = "select event_id from {$wpdb->prefix}em_events where (post_id = '{$pID}')";
+						$event_query = $wpdb->prepare( "SELECT event_id FROM {$wpdb->prefix}em_events WHERE post_id = %d", (int) $pID );
 			  
 						$event_result = $wpdb->get_results($event_query);
 						$event_id = '';

@@ -507,6 +507,70 @@ class SecurityHelper {
 	}
 
 	/**
+	 * Keep a redirect-following cURL download on public hosts (SSRF).
+	 *
+	 * Validating only the first URL is not enough: a public URL can redirect to
+	 * 127.0.0.1 or 169.254.169.254. The header callback aborts the transfer when a
+	 * Location hop fails validate_remote_url() or the connected peer is not public
+	 * (covers DNS rebinding). The first URL must already have passed validate_remote_url().
+	 *
+	 * @param resource|\CurlHandle $ch cURL handle.
+	 * @return void
+	 */
+	public static function guard_curl_redirects( $ch ) {
+		curl_setopt( $ch, CURLOPT_HEADERFUNCTION, array( __CLASS__, 'curl_redirect_guard' ) );
+	}
+
+	/**
+	 * CURLOPT_HEADERFUNCTION callback for guard_curl_redirects().
+	 *
+	 * @param resource|\CurlHandle $handle cURL handle.
+	 * @param string               $line   Raw header line.
+	 * @return int Bytes handled; any other value makes cURL abort the transfer.
+	 */
+	public static function curl_redirect_guard( $handle, $line ) {
+		$ip = curl_getinfo( $handle, CURLINFO_PRIMARY_IP );
+		if ( $ip && ! self::is_public_ip_address( $ip ) ) {
+			return 0;
+		}
+		if ( preg_match( '/^Location:\s*(\S+)/i', $line, $m ) ) {
+			$next = \WP_Http::make_absolute_url( $m[1], curl_getinfo( $handle, CURLINFO_EFFECTIVE_URL ) );
+			if ( ! self::validate_remote_url( $next ) ) {
+				return 0;
+			}
+		}
+		return strlen( $line );
+	}
+
+	/**
+	 * wp_remote_get() that validates the URL and every redirect hop (SSRF).
+	 *
+	 * Redirects are followed here, one hop at a time, so each Location is checked
+	 * before it is requested. Honors $args['redirection'] (default 5).
+	 *
+	 * @param string $url  URL to fetch.
+	 * @param array  $args wp_remote_get() arguments.
+	 * @return array|\WP_Error
+	 */
+	public static function safe_remote_get( $url, $args = array() ) {
+		$max_hops            = isset( $args['redirection'] ) ? (int) $args['redirection'] : 5;
+		$args['redirection'] = 0;
+		for ( $hop = 0; $hop <= $max_hops; $hop++ ) {
+			if ( ! self::validate_remote_url( $url ) ) {
+				return new \WP_Error( 'smack_uci_restricted_url', 'Download blocked: invalid or restricted URL destination.' );
+			}
+			$response = wp_remote_get( $url, $args );
+			$code     = (int) wp_remote_retrieve_response_code( $response );
+			$location = wp_remote_retrieve_header( $response, 'location' );
+			if ( is_wp_error( $response ) || $code < 300 || $code > 399 || empty( $location ) ) {
+				return $response;
+			}
+			$url = \WP_Http::make_absolute_url( is_array( $location ) ? end( $location ) : $location, $url );
+		}
+		return new \WP_Error( 'http_request_failed', 'Too many redirects.' );
+	}
+
+	/**
 	 * Write web-server deny rules so sensitive upload payloads are not directly downloadable.
 	 *
 	 * Apache honors .htaccess; IIS honors web.config. Nginx does not — authenticated

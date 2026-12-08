@@ -35,8 +35,8 @@ class ElementorImport {
 				if (json_last_error() === JSON_ERROR_NONE && is_array($json_decoded)) {
 					$custom_value = $json_decoded;
 				} else {
-					// For legacy data from database only (not user input), use maybe_unserialize
-					$custom_value = maybe_unserialize($custom_value);
+					// CSV cell: unserialize arrays only, never objects
+					$custom_value = ImportHelpers::safe_unserialize($custom_value);
 				}
 			}
 			elseif($custom_key =='_elementor_data'){
@@ -55,7 +55,7 @@ class ElementorImport {
 		$upload_dir = $smackcsv_instance->create_upload_dir();
 		$file_table_name = $wpdb->prefix . "smackcsv_file_events";
 
-		$file = $wpdb->get_results("SELECT file_name,total_rows FROM $file_table_name WHERE `hash_key` = '$hash_key'");
+		$file = $wpdb->get_results( $wpdb->prepare( "SELECT file_name,total_rows FROM $file_table_name WHERE `hash_key` = %s", $hash_key ) );
 		$file_name = $file[0]->file_name;
 		$total_rows = $file[0]->total_rows;
 		$addHeader =1;

@@ -103,7 +103,7 @@ class TaxonomiesImport {
 			$core_instance->detailed_log[$line_number]['Message'] = 'Skipped. No matching record found.';
 			$core_instance->detailed_log[$line_number]['state'] = 'Skipped';
 			$core_instance->detailed_log[$line_number]['cat_name'] = $_name;
-			$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 			return array('MODE' => $mode);
 		}
 
@@ -112,7 +112,7 @@ class TaxonomiesImport {
 			$core_instance->detailed_log[$line_number]['state'] = 'Skipped';
 			$core_instance->detailed_log[$line_number]['cat_name'] = $_name;
 			$core_instance->detailed_log[$line_number]['id'] = $existing_id;
-			$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 			return array('MODE' => $mode, 'ID' => $existing_id);
 		}
 
@@ -128,7 +128,7 @@ class TaxonomiesImport {
 			$core_instance->detailed_log[$line_number]['Message'] = 'Skipped. No matching record found.';
 			$core_instance->detailed_log[$line_number]['state'] = 'Skipped';
 			$core_instance->detailed_log[$line_number]['cat_name'] = $_name;
-			$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 			return array('MODE' => $mode);
 		} else {
 			$run_insert = true;
@@ -142,7 +142,7 @@ class TaxonomiesImport {
 				$core_instance->detailed_log[$line_number]['Message'] = 'Skipped, Due to duplicate Term update failed!.';
 				$core_instance->detailed_log[$line_number]['state'] = 'Skipped';
 				$core_instance->detailed_log[$line_number]['cat_name'] = $_name;
-				$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+				$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 				return array('MODE' => $mode);
 			}
 			$termID = $result['ID'];
@@ -162,7 +162,7 @@ class TaxonomiesImport {
 				global $wpdb;
 				$post_entries_table = $wpdb->prefix ."post_entries_table";
 				$file_table_name = $wpdb->prefix."smackcsv_file_events";
-				$get_id  = $wpdb->get_results( "SELECT file_name  FROM $file_table_name WHERE $unikey_name = '$unikey_value'");	
+				$get_id  = $wpdb->get_results( $wpdb->prepare( "SELECT file_name  FROM $file_table_name WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", $unikey_value ) );	
 				$file_name = $get_id[0]->file_name;
 				$wpdb->query( $wpdb->prepare( "INSERT INTO $post_entries_table (`ID`,`type`, `file_name`,`status`) VALUES ( %s,%s, %s,'Inserted')", $termID, $importType, $file_name ) );
 			}
@@ -219,7 +219,7 @@ class TaxonomiesImport {
 			$core_instance->detailed_log[$line_number]['Message'] = "Can't insert this " . $taxonomy . '. ' . $taxoID->get_error_message();
 			$core_instance->detailed_log[$line_number]['state'] = 'Skipped';
 			$core_instance->detailed_log[$line_number]['cat_name'] = $_name;
-			$wpdb->query( "UPDATE $log_table_name SET skipped = $skipped_count WHERE $unikey_name = '$unikey_value'");
+			$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET skipped = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $skipped_count, $unikey_value ) );
 			return false;
 		}
 		$termID = $taxoID['term_id'];
@@ -231,7 +231,7 @@ class TaxonomiesImport {
 		$core_instance->detailed_log[$line_number]['state'] = 'Inserted';
 		$core_instance->detailed_log[$line_number]['cat_name'] = $_name;
 		$core_instance->detailed_log[$line_number]['id'] = $termID;
-		$wpdb->query( "UPDATE $log_table_name SET created = $created_count WHERE $unikey_name = '$unikey_value'");
+		$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET created = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $created_count, $unikey_value ) );
 		return array('ID' => $termID, 'MODE' => 'Inserted');
 	}
 
@@ -260,7 +260,7 @@ class TaxonomiesImport {
 		$core_instance->detailed_log[$line_number]['state'] = 'Updated';
 		$core_instance->detailed_log[$line_number]['cat_name'] = $_name;
 		$core_instance->detailed_log[$line_number]['id'] = $termID;
-		$wpdb->query( "UPDATE $log_table_name SET updated = $updated_count WHERE $unikey_name = '$unikey_value'");
+		$wpdb->query( $wpdb->prepare( "UPDATE $log_table_name SET updated = %d WHERE " . ( 'templatekey' === $unikey_name ? 'templatekey' : 'hash_key' ) . " = %s", (int) $updated_count, $unikey_value ) );
 		return array('ID' => $termID, 'MODE' => 'Updated');
 	}
 }

@@ -100,7 +100,7 @@ class DragandDropExtension {
 		fclose($h);
 		}
            
-        $get_total_row = $wpdb->get_results("SELECT total_rows FROM $file_table_name WHERE hash_key = '$hashkey' ");
+        $get_total_row = $wpdb->get_results( $wpdb->prepare( "SELECT total_rows FROM $file_table_name WHERE hash_key = %s", $hashkey ) );
         $total_row = $get_total_row[0]->total_rows;
 
         $response['success'] = true;

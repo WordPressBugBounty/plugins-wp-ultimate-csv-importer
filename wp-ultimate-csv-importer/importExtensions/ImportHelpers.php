@@ -18,6 +18,29 @@ if ( ! defined( 'ABSPATH' ) )
 class ImportHelpers {
     private static $helpers_instance = null;
 
+	/**
+	 * Unserialize a CSV cell without instantiating objects. Returns the original
+	 * string when the payload contains any object, so it is stored as plain text.
+	 */
+	public static function safe_unserialize( $value ) {
+		if ( ! is_string( $value ) || ! is_serialized( $value ) ) {
+			return $value;
+		}
+		$data = @unserialize( $value, array( 'allowed_classes' => false ) );
+		if ( is_object( $data ) || ( false === $data && 'b:0;' !== trim( $value ) ) ) {
+			return $value;
+		}
+		$has_object = false;
+		if ( is_array( $data ) ) {
+			array_walk_recursive( $data, function ( $v ) use ( &$has_object ) {
+				if ( is_object( $v ) ) {
+					$has_object = true;
+				}
+			} );
+		}
+		return $has_object ? $value : $data;
+	}
+
     public static function getInstance() {
 		
 		if (ImportHelpers::$helpers_instance == null) {

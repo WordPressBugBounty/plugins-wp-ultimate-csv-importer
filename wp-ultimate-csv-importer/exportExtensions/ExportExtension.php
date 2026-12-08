@@ -293,14 +293,14 @@ class ExportExtension
 		// Check for specific period
 		if (isset($this->conditions['specific_period']) && !empty($this->conditions['specific_period'])) {
 			if ($this->conditions['specific_period']['is_check'] == 'true') {
-				$get_comments .= " and comment_date >= '" . $this->conditions['specific_period']['from'] . "' and comment_date <= '" . $this->conditions['specific_period']['to'] . "'";
+				$get_comments .= $wpdb->prepare( " and comment_date >= %s and comment_date <= %s", $this->conditions['specific_period']['from'], $this->conditions['specific_period']['to'] );
 			}
 		}
 		// Check for specific authors
 		if (isset($this->conditions['specific_authors']) && !empty($this->conditions['specific_authors'])) {
 			if ($this->conditions['specific_authors']['is_check'] == 'true') {
 				if (isset($this->conditions['specific_authors']['author'])) {
-					$get_comments .= " and comment_author_email = '" . $this->conditions['specific_authors']['author'] . "'";
+					$get_comments .= $wpdb->prepare( " and comment_author_email = %s", $this->conditions['specific_authors']['author'] );
 				}
 			}
 		}

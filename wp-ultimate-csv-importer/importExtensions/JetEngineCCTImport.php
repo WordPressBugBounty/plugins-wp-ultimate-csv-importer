@@ -34,9 +34,10 @@ class JetEngineCCTImport {
 		global $wpdb;
 		$helpers_instance = ImportHelpers::getInstance();
 		$media_instance = MediaHandling::getInstance();
-		$table_names = 'jet_cct_'.$type;
+		$safe_type = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $type);
+		$table_names = 'jet_cct_' . $safe_type;
 		$single_post_id = $data_array['cct_single_post_id'];
-		$get_results =  $wpdb->get_results("SELECT cct_status FROM {$wpdb->prefix}$table_names WHERE  _ID = $pID ");			
+		$get_results =  $wpdb->get_results($wpdb->prepare("SELECT cct_status FROM `{$wpdb->prefix}$table_names` WHERE  _ID = %d ", (int) $pID));			
 		$listTaxonomy = get_taxonomies();
 		if (in_array($type, $listTaxonomy)) {
 			$get_import_type = 'termcct';
@@ -361,9 +362,10 @@ class JetEngineCCTImport {
 		}
 			
 		$darray['cct_modified']= date("Y-m-d\TH:i");	
-		$table_name = 'jet_cct_'.$type;
+		$safe_type = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $type);
+		$table_name = 'jet_cct_' . $safe_type;
 	
-		if($darray){	
+		if($darray && '' !== $safe_type){	
 			$dataArray = [];
 			$key_name = '';
 			$data_values = '';
@@ -373,7 +375,7 @@ class JetEngineCCTImport {
 					$darray[$mkey] = serialize($mval);
 				}
 			}													
-			$wpdb->update($wpdb->prefix.'jet_cct_'.$type,
+			$wpdb->update($wpdb->prefix . 'jet_cct_' . $safe_type,
 				$darray,
 				array( '_ID' => $pID) 
 			);			
@@ -444,8 +446,9 @@ class JetEngineCCTImport {
 		if($mode == 'Insert'){
 			$post_id = wp_insert_post($data_array);	
 		}
-		if(!empty($post_id)){
-			$wpdb->update( $wpdb->prefix . 'jet_cct_'.$type , 
+		$safe_type = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $type);
+		if(!empty($post_id) && '' !== $safe_type){
+			$wpdb->update( $wpdb->prefix . 'jet_cct_' . $safe_type , 
 											array( 
 												'cct_single_post_id' => $post_id,
 											) , 

@@ -53,19 +53,19 @@ class MappingExtension {
 		if (!SecurityHelper::check_capability(SecurityHelper::can_import())) {
 			wp_die(__('You do not have sufficient permissions to access this page.'));
 		}
-		$import_type = sanitize_text_field($_POST['Types']);
+		$import_type = isset($_POST['Types']) ? sanitize_text_field(wp_unslash($_POST['Types'])) : '';
 		if(isset($_POST['MediaType'])){
-			$media_type = sanitize_key($_POST['MediaType']);
+			$media_type = sanitize_key(wp_unslash($_POST['MediaType']));
 		}
-		$hash_key = sanitize_key($_POST['HashKey']);
+		$hash_key = isset($_POST['HashKey']) ? sanitize_key(wp_unslash($_POST['HashKey'])) : '';
 		$ai_status = ConnectorsHelper::get_status();
 		$get_key  = $ai_status['configured']; // Backward compat for frontend (get_key / setting).
-		$mode = sanitize_text_field($_POST['Mode']);
+		$mode = isset($_POST['Mode']) ? sanitize_text_field(wp_unslash($_POST['Mode'])) : '';
 		global $wpdb;
 
 		$response = [];
 		$current_user = wp_get_current_user();
-		$current_user_role = $current_user->roles[0];
+		$current_user_role = ! empty( $current_user->roles ) ? reset( $current_user->roles ) : '';
 		$response['currentuser']   = $current_user_role;
 		$response['configured']   = $ai_status['configured'];
 		$response['settings_url'] = $ai_status['settings_url'];
@@ -76,7 +76,13 @@ class MappingExtension {
 		$table_name = $wpdb->prefix."smackcsv_file_events";
 		$fields = $wpdb->query( $wpdb->prepare("UPDATE $table_name SET mode =%s WHERE hash_key = %s", $mode, $hash_key));
 
-		$get_result = $wpdb->get_results("SELECT file_name, total_rows FROM $table_name WHERE hash_key = '$hash_key' ");
+		$get_result = $wpdb->get_results( $wpdb->prepare( "SELECT file_name, total_rows FROM $table_name WHERE hash_key = %s", $hash_key ) );
+		if ( empty( $get_result ) || ! isset( $get_result[0] ) || empty( $get_result[0]->file_name ) ) {
+			$response['success'] = false;
+			$response['message'] = 'File event not found for this import. Please re-upload the file and try again.';
+			echo wp_json_encode( $response );
+			wp_die();
+		}
 		$filename = $get_result[0]->file_name;
 		$total_rows = $get_result[0]->total_rows;
 		$file_extension = pathinfo($filename, PATHINFO_EXTENSION);
@@ -170,6 +176,9 @@ class MappingExtension {
 				$file_path = $upload_dir . $hash_key . '/' . $hash_key;
 				$delimiter = MappingExtension::$validatefile->getFileDelimiter($file_path, 5);
 				$array_index = array_search($delimiter,$delimiters);
+				if ( false === $array_index ) {
+					$array_index = 0;
+				}
 				if($array_index == 5){
 					
 					$delimiters[$array_index] = ' ';
@@ -193,13 +202,15 @@ class MappingExtension {
 							}else{
 								$value = $this->mapping_fields_with_csv_headers( $import_type, $exp_line, null );
 							}
-							$response['fields'] = $value;					
+							$response['fields'] = $value;
+							fclose($handles);
+							fclose($h);
 							echo wp_json_encode($response);
 							wp_die();  			  			
 						}
+						fclose($handles);
 					}
-
-					fclose($handles);
+					fclose($h);
 				}
 				else{
 					
@@ -222,6 +233,7 @@ class MappingExtension {
 						}
 						$response['fields'] = $value;
 						$response['total_records'] = (int)$total_rows;
+						fclose($h);
 						echo wp_json_encode($response);
 						wp_die();  			
 					}	
@@ -244,8 +256,9 @@ class MappingExtension {
 				if($delimiter == '\t'){
 					$hs = $upload_dir . $hash_key . '/' . $hash_key;
 					$line =file($hs, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-					// Read the data from a single line
-					$data = explode("\t", $line[0]); // Split by tab
+					if ( ! empty( $line ) && is_array( $line ) ) {
+						// Read the data from a single line
+						$data = explode("\t", $line[0]); // Split by tab
 					$trimmed_info = ImportHelpers::getInstance()->normalize_header_array( $data );
 						array_push($info , $trimmed_info);
 						$exp_line = $info[0];
@@ -262,18 +275,43 @@ class MappingExtension {
 						
 						$response['fields'] = $value;
 						$response['total_records'] = (int)$total_rows;
+						fclose($h);
 						echo wp_json_encode($response);
 						wp_die();
-				}	
+					}
+				}
+				fclose($h);
 			}
 		}
 		if($file_extension == 'xml'){
 			$xml_class = new XmlHandler();
 			$upload_dir_path = $upload_dir. $hash_key;
 			SecurityHelper::ensure_secure_directory($upload_dir_path);
-			$path = $upload_dir . $hash_key . '/' . $hash_key;   
+			$path = $upload_dir . $hash_key . '/' . $hash_key;
 
-			$xml = simplexml_load_file($path);
+			if ( ! file_exists( $path ) || ! is_readable( $path ) ) {
+				echo wp_json_encode(
+					array(
+						'success' => false,
+						'message' => 'Uploaded file could not be read. Please re-upload the file/URL and try again.',
+					)
+				);
+				wp_die();
+			}
+
+			$prev_libxml = libxml_use_internal_errors( true );
+			$xml         = simplexml_load_file( $path );
+			libxml_clear_errors();
+			libxml_use_internal_errors( $prev_libxml );
+			if ( false === $xml ) {
+				echo wp_json_encode(
+					array(
+						'success' => false,
+						'message' => 'XML parse failed. The uploaded file may be invalid XML.',
+					)
+				);
+				wp_die();
+			}
 			$xml_arr = json_decode( json_encode($xml) , 1);
 
 			foreach($xml->children() as $child){   
@@ -303,6 +341,13 @@ class MappingExtension {
 			echo wp_json_encode($response);
 			wp_die();  			
 		}
+		echo wp_json_encode(
+			array(
+				'success' => false,
+				'message' => 'Uploaded file could not be read. Please re-upload the file/URL and try again.',
+			)
+		);
+		wp_die();
 	}
 
 	/**

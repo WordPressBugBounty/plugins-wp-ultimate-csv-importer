@@ -261,11 +261,11 @@ class ACFImport {
 					$bidirectional_target =$get_type_field ['bidirectional_target'] ;	
 
 					foreach($bidirectional_target as $bidirectional) {
-						$field_name = $wpdb->get_results("SELECT post_excerpt FROM {$wpdb->prefix}posts WHERE post_name = '$bidirectional' AND post_status = 'publish'", ARRAY_A);						
+						$field_name = $wpdb->get_results( $wpdb->prepare( "SELECT post_excerpt FROM {$wpdb->prefix}posts WHERE post_name = %s AND post_status = 'publish'", $bidirectional ), ARRAY_A );						
 						$field_value = $field_name[0]['post_excerpt'];	
 
 						foreach($map_acf_csv_element as $id){
-							$get_relation = $wpdb->get_results("SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE meta_key = '$field_value' AND post_id = '$id'", ARRAY_A);
+							$get_relation = $wpdb->get_results( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}postmeta WHERE meta_key = %s AND post_id = %d", $field_value, (int) $id ), ARRAY_A );
 
 							$get_object_field=$get_relation[0]['meta_value'];
 							$update_id = unserialize($get_object_field);

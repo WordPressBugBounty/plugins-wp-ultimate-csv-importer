@@ -58,15 +58,36 @@ class Smackuci_Cli{
             
         foreach( $idlist as $id) {
             try {                    
-                $background_values = $wpdb->get_results("SELECT mapping , templatename, eventKey, module  FROM $template_table_name WHERE `id` = '$id' ");
+                $id = absint( $id );
+                $background_values = $wpdb->get_results(
+                    $wpdb->prepare(
+                        "SELECT mapping , templatename, eventKey, module  FROM $template_table_name WHERE `id` = %d",
+                        $id
+                    )
+                );
+                $mapped_fields_values = '';
+                $selected_type        = '';
+                $template             = '';
+                $hash_key             = '';
                 foreach ($background_values as $values) {
                     $mapped_fields_values = $values->mapping;
                     $selected_type = $values->module;
                     $template = $values->templatename;
-                    $hash_key = $values->eventKey;
+                    $hash_key = sanitize_key( $values->eventKey );
+                }
+                if ( empty( $hash_key ) ) {
+                    continue;
                 }
                 $file_path = $upload_dir.$hash_key.'/'.$hash_key;                              
-                $get_id = $wpdb->get_results("SELECT id , mode , file_name, total_rows FROM $file_table_name WHERE `hash_key` = '$hash_key'");
+                $get_id = $wpdb->get_results(
+                    $wpdb->prepare(
+                        "SELECT id , mode , file_name, total_rows FROM $file_table_name WHERE `hash_key` = %s",
+                        $hash_key
+                    )
+                );
+                if ( empty( $get_id ) || ! isset( $get_id[0] ) ) {
+                    continue;
+                }
                 $get_mode = $get_id[0]->mode;
                 $total_rows = $get_id[0]->total_rows;
                 $file_name = $get_id[0]->file_name;
@@ -227,7 +248,7 @@ class Smackuci_Cli{
         //Log file creation after import .txt                                                                       
         $helpers_instance->get_post_ids($post_id, $hash_key, $templatekey);                                           
         }
-        $logid = $wpdb->get_results("select id from $log_table_name WHERE templatekey = '$templatekey'");
+        $logid = $wpdb->get_results( $wpdb->prepare( "SELECT id FROM $log_table_name WHERE templatekey = %s", $templatekey ) );
         if(!empty($logid)){              
             $wpdb->update($log_table_name, 
                 array( 
@@ -428,7 +449,7 @@ class Smackuci_Cli{
          */
         function showrecords($templatekey){
             global $wpdb;
-            $items = $wpdb->get_results("select created,updated,skipped,processing_records,total_records from {$wpdb->prefix}import_detail_log where templatekey = '$templatekey'",ARRAY_A);                                                            
+            $items = $wpdb->get_results( $wpdb->prepare( "SELECT created,updated,skipped,processing_records,total_records FROM {$wpdb->prefix}import_detail_log WHERE templatekey = %s", $templatekey ), ARRAY_A );                                                            
                     if(!empty($items)){
                         foreach($items as $values){
                             $records[] = [
@@ -459,7 +480,7 @@ class Smackuci_Cli{
     public function dashboardrecords($template,$file_name,$templatekey,$selected_type){		
         global $wpdb;
         $cli_template = $wpdb->prefix ."cli_csv_template";
-        $get_details = $wpdb->get_results("SELECT file_name FROM $cli_template where templatekey = '$templatekey'",ARRAY_A);        
+        $get_details = $wpdb->get_results( $wpdb->prepare( "SELECT file_name FROM $cli_template WHERE templatekey = %s", $templatekey ), ARRAY_A );        
         
         //Check record exists or not
         if(empty($get_details)){         
